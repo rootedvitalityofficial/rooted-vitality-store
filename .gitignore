@@ -1,0 +1,14 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# Build output (none for static, kept for safety)
+node_modules/
+dist/
+.vercel/
+
+# Secrets
+.env
+.env.local
+*.log
