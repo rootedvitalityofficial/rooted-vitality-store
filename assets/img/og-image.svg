@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#FAF8F5"/>
+  <circle cx="980" cy="170" r="180" fill="#E5EFE8"/>
+  <circle cx="980" cy="170" r="180" fill="none" stroke="#2F4F3B" stroke-width="3" stroke-dasharray="6 12" opacity=".4"/>
+  <path d="M980 300 V120" stroke="#2F4F3B" stroke-width="9" stroke-linecap="round"/>
+  <path d="M980 230 C910 222 860 175 850 110 C920 108 980 140 980 230Z" fill="#2F4F3B"/>
+  <path d="M980 200 C1050 192 1100 145 1110 80 C1040 78 980 110 980 200Z" fill="#C78933"/>
+  <circle cx="930" cy="120" r="20" fill="#C78933"/>
+  <circle cx="1040" cy="150" r="14" fill="#BE5248"/>
+  <text x="80" y="270" font-family="Georgia, 'Times New Roman', serif" font-size="78" font-weight="700" fill="#2F4F3B">Rooted Vitality Co.</text>
+  <text x="82" y="340" font-family="Arial, Helvetica, sans-serif" font-size="34" fill="#5C6B62">Calm, clean-label gut health.</text>
+  <text x="82" y="400" font-family="Arial, Helvetica, sans-serif" font-size="34" fill="#5C6B62">Less bloating. Steadier energy. No guesswork.</text>
+  <rect x="82" y="450" width="340" height="64" rx="32" fill="#2F4F3B"/>
+  <text x="252" y="492" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#ffffff">rootedvitality.store</text>
+</svg>

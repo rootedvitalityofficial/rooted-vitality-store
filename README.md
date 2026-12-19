@@ -1,0 +1,4 @@
+# Rooted Vitality Co.
+Push this repository, including .github, to main after setting GitHub Actions repository secrets VERCEL_TOKEN (team-scoped), VERCEL_ORG_ID (team_phZqbqYndRdvZclvTsAWHWli), and VERCEL_PROJECT_ID (prj_w1oX5VZ1jS2CvP2WkU7ybvMrK27n). Actions is the sole production publisher. Do not enable concurrent native Vercel Git deployments. Pull requests validate only. Protect main and review workflow changes.
+
+The 17 recovered UTF-8 files are sent verbatim in one request. For intentional site edits refresh the manifest from the repository root on Linux with `awk '{print $2}' .github/site.sha256 | xargs sha256sum > .github/new && mv .github/new .github/site.sha256`. Update the release allowlist for new paths. Check the Actions summary for deployment and route results. Do not retry a failed verification without inspecting the existing deployment.
