@@ -260,3 +260,32 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--ochre);b
   .foot-grid{grid-template-columns:1fr}
   .sticky-cta .cta-txt small{display:none}
 }
+
+/* Email capture / lead magnet */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.lead-card{margin-top:22px;border:1px solid var(--line);border-left:4px solid var(--ochre);border-radius:var(--radius);padding:24px;background:linear-gradient(180deg,#fff,var(--cream-2));box-shadow:var(--shadow)}
+.lead-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.lead-ico{width:40px;height:40px;flex:none}
+.lead-title{font-family:var(--serif);font-size:1.3rem;color:var(--deep-sage);margin:0 0 .2em;line-height:1.2}
+.lead-sub{margin:0;color:var(--muted);font-size:.95rem}
+.lead-form{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.lead-form input[type=email]{flex:1;min-width:200px}
+.lead-form input.invalid{border-color:var(--terracotta);box-shadow:0 0 0 3px rgba(190,82,72,.18)}
+.lead-consent{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--muted);margin-bottom:8px;cursor:pointer}
+.lead-privacy{display:flex;gap:6px;align-items:center;font-size:.8rem;color:var(--muted);background:var(--soft-sage);border-radius:999px;padding:.5em .9em;margin:0}
+.lead-privacy svg{flex:none;color:var(--deep-sage)}
+.lead-done{margin-top:4px}
+.lead-done-msg{margin:0 0 .6em;color:var(--deep-sage);font-weight:600}
+.lead-swaps{list-style:none;margin:0 0 12px;padding:0}
+.lead-swaps li{padding:.5em 0 .5em 26px;position:relative;border-top:1px solid var(--line);font-size:.95rem;color:var(--muted)}
+.lead-swaps li::before{content:"";position:absolute;left:0;top:.7em;width:14px;height:14px;border-radius:50%;background:var(--soft-sage);border:2px solid var(--ochre)}
+.lead-swaps b{color:var(--deep-sage)}
+.lead-code{background:var(--deep-sage);color:#fff;border-radius:var(--radius-sm);padding:.7em 1em;font-size:.92rem;margin-bottom:6px}
+.lead-code b{color:var(--ochre)}
+
+/* Dual-market region switch */
+.market-switch{display:inline-flex;gap:6px;background:var(--cream-2);border:1px solid var(--line);border-radius:999px;padding:5px;margin:0 0 16px}
+.market-switch button{font-family:var(--sans);font-weight:700;font-size:.88rem;border:0;background:transparent;color:var(--muted);padding:.55em 1.1em;border-radius:999px;cursor:pointer;transition:.15s}
+.market-switch button.active{background:var(--deep-sage);color:#fff}
+.india-note{background:var(--soft-sage);border:1px solid var(--soft-sage-2);border-radius:var(--radius-sm);padding:.8em 1em;font-size:.9rem;color:var(--deep-sage);margin-bottom:18px}
+.india-note a{color:var(--deep-sage);text-decoration:underline}

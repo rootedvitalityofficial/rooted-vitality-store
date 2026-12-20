@@ -1,6 +1,6 @@
 /* ============================================================
    Rooted Vitality Co. — tools.js
-   Sage AI Ingredient Label Scanner · Gut Trigger Quiz · Bloating Timer
+   Ingredient Label Scanner · Gut Trigger Quiz · Bloating Timer
    All processing is 100% client-side. No personal health data
    leaves the browser. This is an educational heuristic tool, not
    a medical device or diagnostic. See disclaimers in the UI.
@@ -139,7 +139,7 @@
       out.innerHTML =
         '<div class="score-ring"><div class="score-num">'+score+'<span style="font-size:1rem;color:var(--muted)">/100</span></div>'+
         '<div><strong style="font-family:var(--serif);font-size:1.3rem;color:var(--deep-sage)">'+verdict+'</strong>'+
-        '<p class="muted" style="margin:.2em 0 0">Sage scanned <b>'+(box.value.split(",").filter(Boolean).length||1)+'</b> items against our clean-label database.</p></div></div>'+
+        '<p class="muted" style="margin:.2em 0 0">We scanned <b>'+(box.value.split(",").filter(Boolean).length||1)+'</b> items against our clean-label database.</p></div></div>'+
         '<ul class="flag-list">'+rows+'</ul>'+
         '<p class="muted" style="font-size:.8rem;margin-top:14px">Educational heuristic only — not medical advice. Results depend on the label you pasted.</p>'+
         '<div class="tool-actions"><button class="btn btn-gold btn-sm" id="sage-save">Save my scan</button>'+
@@ -150,9 +150,10 @@
         toast("Scan saved on this device");
       });
       document.getElementById("sage-share").addEventListener("click",()=>{
-        const txt = SITE_CONFIG.brandName+" Sage Scan → "+verdict+" ("+score+"/100). Check your labels at "+SITE_CONFIG.domain;
-        shareCard("Sage Ingredient Scan", txt);
+        const txt = SITE_CONFIG.brandName+" Ingredient Scan → "+verdict+" ("+score+"/100). Check your labels at "+SITE_CONFIG.domain;
+        shareCard("Ingredient Label Scan", txt);
       });
+      if(window.RV && window.RV.showLead){ const sl=document.getElementById("sage-lead"); if(sl) window.RV.showLead(sl); }
     }
     if(go) go.addEventListener("click", analyze);
     box.addEventListener("input", ()=>{ if(out.dataset.live) analyze(); });
@@ -190,16 +191,16 @@
       }
       const kit = total>=7;
       const rec = kit
-        ? {title:"Your gut likely needs a system, not another guess.", plan:"Gut Reset Kit", price:"$19 / $39",
-           body:"Based on your answers, random tweaks probably won't stick. The Gut Reset Kit gives you a staged 30-day protocol, a clean-label cheat sheet, and the Sage scanner to decode any product in seconds."}
-        : {title:"Start simple — you don't need the full kit yet.", plan:"Free Gut Cheat Sheet", price:"$0",
-           body:"You're closer than you think. Grab the free cheat sheet: the 12 ingredients to avoid, a 3-day reset, and a printable label checklist. Upgrade to the Kit only when you're ready."};
+        ? {title:"Your gut likely needs a system, not another guess.", plan:"14-Day Meal Map", price:"$12",
+           body:"Based on your answers, random tweaks probably won't stick. The 14-Day Meal Map gives you a staged meal framework, a clean-label grocery list, and the label scanner to decode any product in seconds."}
+        : {title:"Start simple — you don't need the full kit yet.", plan:"Free 3-Day Meal Map", price:"$0",
+           body:"You're closer than you think. Grab the free 3-Day Meal Map: 3 days of done-for-you meals, a clean-label grocery list, and a printable plan. Upgrade to the 14-Day Meal Map only when you're ready."};
       const res = document.getElementById("quiz-result");
       res.innerHTML =
         '<h3>'+escapeHtml(rec.title)+'</h3>'+
         '<p>'+escapeHtml(rec.body)+'</p>'+
         '<div class="tool-actions">'+
-        '<a class="btn btn-gold" href="'+cfgCheckout(kit?"gutReset19":"freebie")+'">Get the '+escapeHtml(rec.plan)+' ('+rec.price+')</a>'+
+        '<a class="btn btn-gold" href="'+cfgCheckout(kit?"mealMap14":"freebie")+'">Get the '+escapeHtml(rec.plan)+' ('+rec.price+')</a>'+
         '<button class="btn btn-ghost" id="quiz-share">Share my result</button></div>';
       res.scrollIntoView({behavior:"smooth",block:"center"});
       document.getElementById("quiz-share").addEventListener("click",()=>{
@@ -207,6 +208,7 @@
         shareCard("Gut Trigger Quiz", txt);
       });
       saveLocal("gut_quiz",{total,kit,picks});
+      if(window.RV && window.RV.showLead){ const ql=document.getElementById("quiz-lead"); if(ql) window.RV.showLead(ql); }
     });
   }
 
@@ -237,7 +239,14 @@
       if(!last) last=t;
       const dt=(t-last)/1000; last=t;
       remaining -= dt; cycle += dt;
-      if(remaining<=0){ remaining=0; running=false; paint(); toast("Done — notice how you feel."); return; }
+      if(remaining<=0){
+        remaining=0; running=false; paint();
+        stage.textContent="Done";
+        const tr=document.getElementById("timer-result");
+        if(tr){ tr.hidden=false; tr.className="result ok"; tr.innerHTML='<strong>You completed a 3-minute reset.</strong><p class="muted" style="margin:.3em 0 0">A calmer nervous system helps digestion. Try this after meals when you feel full or tight.</p>'; }
+        if(window.RV && window.RV.showLead){ const tl=document.getElementById("timer-lead"); if(tl) window.RV.showLead(tl); }
+        toast("Done — notice how you feel."); return;
+      }
       paint(); raf=requestAnimationFrame(tick);
     }
     startBtn.addEventListener("click",()=>{

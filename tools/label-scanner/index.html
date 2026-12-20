@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sage AI Ingredient Label Scanner — Rooted Vitality Co.</title>
+  <title>Ingredient Label Scanner — Rooted Vitality Co.</title>
   <meta name="description" content="Paste any ingredient list and the Sage scanner scores it against a clean-label database — privately, on your device. No data leaves your browser." />
   <link rel="canonical" href="https://rootedvitality.store/tools/label-scanner/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Sage AI Ingredient Label Scanner" />
+  <meta property="og:title" content="Ingredient Label Scanner" />
   <meta property="og:description" content="Decode any product's ingredient list in seconds, privately on your device." />
   <meta property="og:url" content="https://rootedvitality.store/tools/label-scanner/" />
   <meta property="og:image" content="https://rootedvitality.store/assets/img/og-image.svg" />
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/css/styles.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Sage AI Ingredient Label Scanner","applicationCategory":"HealthApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A private, client-side ingredient label analyzer that scores products against a clean-label database."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ingredient Label Scanner","applicationCategory":"HealthApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A private, client-side ingredient label analyzer that scores products against a clean-label database."}</script>
 </head>
 <body>
   <header class="site-header">
@@ -28,7 +28,7 @@
       </a>
       <button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
       <ul class="nav-links">
-        <li><a href="/gut-reset/">Gut Reset</a></li>
+        <li><a href="/gut-reset/">Meal Map</a></li>
         <li><a href="/tools/label-scanner/">Label Scanner</a></li>
         <li><a href="/tools/gut-quiz/">Gut Quiz</a></li>
         <li><a href="/tools/bloating-timer/">Bloating Timer</a></li>
@@ -36,7 +36,7 @@
       </ul>
       <div class="nav-cta">
         <a class="btn btn-ghost btn-sm" href="/gut-reset/">Free Sheet</a>
-        <a class="btn btn-primary btn-sm" href="/gut-reset/">Get the Kit</a>
+        <a class="btn btn-primary btn-sm" href="/gut-reset/">Get the Meal Map</a>
       </div>
     </div>
   </header>
@@ -46,9 +46,9 @@
       <div class="container hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">Live tool · free · private</p>
-          <h1>Sage AI Ingredient <span class="accent">Label Scanner</span></h1>
+          <h1>Ingredient <span class="accent">Label Scanner</span></h1>
           <p class="lead">Paste an ingredient list and Sage scores it against a clean-label database — on your device. Nothing you paste ever leaves your browser.</p>
-          <div class="pill-row"><a class="btn btn-primary" href="/gut-reset/">Get the Gut Reset Kit</a></div>
+          <div class="pill-row"><a class="btn btn-primary" href="/gut-reset/">Get the Meal Map</a></div>
         </div>
         <div class="hero-art" aria-hidden="true">
           <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
@@ -74,6 +74,7 @@
           <div class="chips sage-chips"></div>
           <div class="tool-actions"><button class="btn btn-primary" id="sage-go" type="button">Scan with Sage</button></div>
           <div id="sage-result"><p class="muted">Paste an ingredient list to begin.</p></div>
+          <div data-lead id="sage-lead" hidden></div>
         </div>
         <div class="disclaimer">
           <b>Educational tool, not medical advice:</b> Sage is a heuristic that matches text against a curated clean-label database. It cannot detect every additive or assess your personal health. Always read full labels and consult a qualified healthcare provider.
@@ -93,9 +94,9 @@
           <p class="foot-note">Calm, clinical, plant-forward gut health for real life — built on clean labels and small daily systems.</p>
         </div>
         <div class="foot-col"><h4>Shop</h4><ul>
-          <li><a href="/gut-reset/">Gut Reset Kit</a></li>
+          <li><a href="/gut-reset/">Meal Map</a></li>
           <li><a href="/essentials/">Essentials</a></li>
-          <li><a href="/gut-reset/">Free Cheat Sheet</a></li>
+          <li><a href="/gut-reset/">Free 3-Day Meal Map</a></li>
         </ul></div>
         <div class="foot-col"><h4>Tools</h4><ul>
           <li><a href="/tools/label-scanner/">Sage Scanner</a></li>
