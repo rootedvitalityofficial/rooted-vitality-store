@@ -12,7 +12,7 @@ const SITE_CONFIG = {
   // Fill with your live Gumroad / Payhip (USD/GBP) links. No medical or price
   // claims are hardcoded. Leave blank to fall back to /gut-reset/.
   checkout: {
-    freebie:     "https://drive.google.com/uc?export=download&id=1s01KPbknTrvHSn8fpQeB4ThPgX-8XC98", // $0 Free 3-Day Meal Map — direct download, NO email gate (compliant with Strategy.html)
+    freebie:     "https://rootedvital.gumroad.com/l/3-day-meal-map", // $0 Free 3-Day Meal Map — Gumroad $0 checkout (captures buyer email = the customer data we need)
     mealMap14:  "", // 14-Day Meal Map — primary test market (USD/GBP)
     // Separate India market slot — INR / UPI / local processor.
     india: {
