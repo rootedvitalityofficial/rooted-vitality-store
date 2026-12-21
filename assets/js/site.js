@@ -7,28 +7,30 @@
 const SITE_CONFIG = {
   brandName: "Rooted Vitality Co.",
   officialEmail: "hello@rootedvitality.store",
-  domain: "https://rootedvitality.store",
+  domain: "https://www.rootedvitality.store",
   // ---- Checkout / product URLs (replace placeholders with your real links) ----
   // Fill with your live Gumroad / Payhip (USD/GBP) links. No medical or price
   // claims are hardcoded. Leave blank to fall back to /gut-reset/.
   checkout: {
     freebie:     "https://rootedvital.gumroad.com/l/3-day-meal-map", // $0 Free 3-Day Meal Map — Gumroad $0 checkout (captures buyer email = the customer data we need)
-    mealMap14:  "", // 14-Day Meal Map — primary test market (USD/GBP)
+    mealMap14:  "https://rootedvital.gumroad.com/l/14-day-meal-map", // $12 14-Day Meal Map — live Gumroad product
     // Separate India market slot — INR / UPI / local processor.
     india: {
-      enabled: false, // set true once a local payment link exists
-      mealMap14: "",
-      note: "Local INR / UPI payment (Rs399) is coming soon. Email hello@rootedvitality.store to be notified, or grab the free 3-Day Meal Map now."
+      enabled: true, // UPI (India) enabled on the Gumroad product
+      mealMap14: "https://rootedvital.gumroad.com/l/14-day-meal-map",
+      note: "Pay via UPI in India — same 14-Day Meal Map, local payment through Gumroad. Questions? Email hello@rootedvitality.store."
     }
   },
   // ---- Affiliate links (FTC: disclosed on /essentials) ----
   affiliate: {
     probiotics:   "", // your affiliate link
-    magnesium:    "",
-    cleanPantry:  ""
+    magnesium:    "https://nervesana.com/en/nervesana-pdp-fe#aff=Kaplesh", // NerveSana — magnesium bisglycinate nerve formula (Digistore24, aff=Kaplesh)
+    cleanPantry:  "https://www.advancedbionutritionals.com/DS24/Pep-Tonic/First-Anti-Aging-Drink/HD.htm#aff=Kaplesh", // Pep Tonic — 50+ superfood drink w/ prebiotics (Digistore24, aff=Kaplesh)
+    glucosana:    "https://myglucosana.com/en/glucosana-pdp-fe#aff=Kaplesh", // Glucosana — blood-sugar / metabolic support (Digistore24, aff=Kaplesh)
+    collagen:     "https://www.advancedbionutritionals.com/DS24/Collagen/This-Simple-10-Second-Kitchen-Test/HD.htm#aff=Kaplesh" // Advanced Collagen Plus — collagen peptides (Digistore24, aff=Kaplesh)
   },
   // ---- 30-second demo video (leave "" to show a styled placeholder) ----
-  demoVideoUrl: "" // e.g. "https://www.youtube.com/embed/XXXXXXXXXXX"
+  demoVideoUrl: "/assets/img/demo.mp4" // Rooted Vitality brand demo — Ken Burns slideshow + voiceover (built 2026-12)
 };
 
 /* ---- Helpers ---- */
@@ -77,6 +79,36 @@ function saveLocal(key, obj){
   try{ localStorage.setItem("rv_"+key, JSON.stringify({t:Date.now(), d:obj})); return true; }catch(e){ return false; }
 }
 
+/* ---- Demo video modal ---- */
+function openVideoModal(url){
+  var m = document.getElementById("rv-video-modal");
+  if(!m){
+    m = document.createElement("div"); m.id = "rv-video-modal"; m.className = "video-modal";
+    m.innerHTML = '<div class="video-modal__box"><button class="video-modal__close" type="button" aria-label="Close">×</button><div id="rv-video-body"></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener("click", function(e){ if(e.target === m || e.target.classList.contains("video-modal__close")) closeVideoModal(); });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeVideoModal(); });
+  }
+  var body = m.querySelector("#rv-video-body");
+  if(url && url.trim()){
+    var yt = url.match(/(?:youtube\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([\w-]+)/);
+    if(yt){ body.innerHTML = '<iframe src="https://www.youtube.com/embed/'+yt[1]+'?rel=0&autoplay=1" title="Rooted Vitality demo" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'; }
+    else if(/\.mp4($|\?)/.test(url)){ body.innerHTML = '<video src="'+url+'" controls autoplay playsinline></video>'; }
+    else { body.innerHTML = '<iframe src="'+url+'" title="Rooted Vitality demo" allowfullscreen></iframe>'; }
+  } else {
+    body.innerHTML = '<img src="/assets/img/ingredients.jpg" alt="" style="width:100%;display:block"/>'+
+      '<div class="video-modal__cap"><h3 style="margin:.2em 0">Our 30-second demo is on the way</h3>'+
+      '<p class="muted">Meanwhile, grab the free 3-Day Meal Map — 3 days of done-for-you meals, a clean-label grocery list, and a printable plan. $0, no card.</p>'+
+      '<a class="btn btn-primary" href="/gut-reset/">Get the free Meal Map</a></div>';
+  }
+  m.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeVideoModal(){
+  var m = document.getElementById("rv-video-modal");
+  if(m){ m.classList.remove("open"); document.body.style.overflow = ""; }
+}
+
 /* ---- Header scroll state + mobile nav ---- */
 document.addEventListener("DOMContentLoaded", function(){
   const header = document.querySelector(".site-header");
@@ -88,13 +120,23 @@ document.addEventListener("DOMContentLoaded", function(){
   if(toggle && links){ toggle.addEventListener("click", ()=> links.classList.toggle("open")); }
 
   /* ---- Scroll reveal ---- */
-  const revs = document.querySelectorAll(".reveal");
+  /* Uses a MutationObserver so dynamically-injected .reveal nodes (e.g. the
+     gut-quiz questions added by tools.js) also get observed and revealed. */
   if("IntersectionObserver" in window){
     const io = new IntersectionObserver((entries)=>{
       entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("is-visible"); io.unobserve(e.target); } });
     }, {threshold:.14});
-    revs.forEach(el=>io.observe(el));
-  } else { revs.forEach(el=>el.classList.add("is-visible")); }
+    const observeReveals = ()=> document.querySelectorAll(".reveal:not(.is-visible)").forEach(el=>io.observe(el));
+    observeReveals();
+    const mo = new MutationObserver((muts)=>{
+      let added=false;
+      for(const m of muts){ if(m.addedNodes && m.addedNodes.length){ added=true; break; } }
+      if(added) observeReveals();
+    });
+    mo.observe(document.documentElement, { childList:true, subtree:true });
+  } else {
+    document.querySelectorAll(".reveal").forEach(el=>el.classList.add("is-visible"));
+  }
 
   /* ---- Sticky mobile CTA ---- */
   const cta = document.querySelector(".sticky-cta");
@@ -126,14 +168,14 @@ document.addEventListener("DOMContentLoaded", function(){
   });
   const y = document.getElementById("year"); if(y) y.textContent = new Date().getFullYear();
 
-  /* ---- Demo video slot ---- */
+  /* ---- Demo video slot (always shows a poster + play; embeds when URL is set) ---- */
   const slot = document.querySelector("[data-video-slot]");
-  if(slot && SITE_CONFIG.demoVideoUrl){
-    const u = SITE_CONFIG.demoVideoUrl;
-    const yt = u.match(/(?:youtube\.com\/(?:embed\/|watch\?v=)|youtu\.be\/)([\w-]+)/);
-    if(yt){ slot.innerHTML = '<iframe src="https://www.youtube.com/embed/'+yt[1]+'?rel=0" title="Rooted Vitality 30s demo" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'; }
-    else if(/\.mp4($|\?)/.test(u)){ slot.innerHTML = '<video src="'+u+'" controls playsinline></video>'; }
-    else { slot.innerHTML = '<iframe src="'+u+'" title="Rooted Vitality 30s demo" allowfullscreen></iframe>'; }
+  if(slot){
+    slot.innerHTML =
+      '<button class="video-play" type="button" aria-label="Play demo video"><svg viewBox="0 0 24 24" width="30" height="30" fill="#2F4F3B"><path d="M8 5v14l11-7z"/></svg></button>'+
+      '<div class="video-cap"><p class="eyebrow">Watch · 30 sec</p><h3>See the 3-Day Meal Map in action</h3></div>';
+    slot.style.backgroundImage = "linear-gradient(rgba(34,48,42,.42),rgba(34,48,42,.42)), url('/assets/img/ingredients.jpg')";
+    slot.addEventListener("click", function(){ openVideoModal(SITE_CONFIG.demoVideoUrl); });
   }
 });
 
@@ -158,7 +200,6 @@ var EmailLead = {
         '<input type="email" id="lead-email" placeholder="you@email.com" autocomplete="email" required />'+
         '<button class="btn btn-primary" type="submit">Send my free Meal Map</button>'+
       '</form>'+
-      '
       '<p class="lead-privacy"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3Z"/></svg> Private by design: your email is saved only in this browser until you choose to email us. Nothing is uploaded.</p>';
   },
   done: function(){
@@ -229,4 +270,18 @@ document.addEventListener("DOMContentLoaded", function(){
   try { applyCheckout(); } catch(e){}
   try { mountAllLeads(); } catch(e){}
   try { initMarketSwitch(); } catch(e){}
+  // Initialize PageFind search UI if a #search container exists on this page
+  if (window.PagefindUI && document.getElementById('search')) {
+    try { new window.PagefindUI({ element: "#search", showSubResults: true }); }
+    catch (e) { console.warn('PageFind init failed:', e); }
+  }
 });
+
+// Register the PWA service worker (offline support via Workbox)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function (e) {
+      console.warn('Service worker registration failed:', e);
+    });
+  });
+}

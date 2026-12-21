@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /public/
 
-Sitemap: https://rootedvitality.store/sitemap.xml
+Sitemap: https://www.rootedvitality.store/sitemap.xml

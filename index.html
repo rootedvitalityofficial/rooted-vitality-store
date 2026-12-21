@@ -6,15 +6,15 @@
   <title>Rooted Vitality Co. — Calm, Clean-Label Meal Habits</title>
   <meta name="description" content="Rooted Vitality Co. helps you build calm, food-first meal habits with clean-label systems and a free 3-Day Meal Map. Private by design, no guesswork." />
   <meta name="theme-color" content="#2F4F3B" />
-  <link rel="canonical" href="https://rootedvitality.store/" />
+  <link rel="canonical" href="https://www.rootedvitality.store/" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Rooted Vitality Co." />
   <meta property="og:title" content="Rooted Vitality Co. — Calm, Clean-Label Meal Habits" />
   <meta property="og:description" content="Build calm, food-first meal habits with clean-label systems and a free 3-Day Meal Map." />
-  <meta property="og:url" content="https://rootedvitality.store/" />
-  <meta property="og:image" content="https://rootedvitality.store/assets/img/og-image.svg" />
+  <meta property="og:url" content="https://www.rootedvitality.store/" />
+  <meta property="og:image" content="https://www.rootedvitality.store/assets/img/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Rooted Vitality Co. — Calm, Clean-Label Meal Habits" />
   <meta name="twitter:description" content="Build calm, food-first meal habits with clean-label systems and a free 3-Day Meal Map." />
@@ -26,18 +26,33 @@
   <link rel="stylesheet" href="/assets/css/styles.css" />
 
   <!-- JSON-LD: WebSite -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Rooted Vitality Co.","url":"https://rootedvitality.store/","potentialAction":{"@type":"SearchAction","target":"https://rootedvitality.store/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Rooted Vitality Co.","url":"https://www.rootedvitality.store/","potentialAction":{"@type":"SearchAction","target":"https://www.rootedvitality.store/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
   <!-- JSON-LD: Organization -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Rooted Vitality Co.","url":"https://rootedvitality.store/","email":"hello@rootedvitality.store","logo":"https://rootedvitality.store/assets/img/favicon.svg","description":"Calm, clinical, plant-forward nutrition built on clean labels and small daily systems."}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Rooted Vitality Co.","alternateName":"Rooted Vitality","url":"https://www.rootedvitality.store/","email":"hello@rootedvitality.store","logo":"https://www.rootedvitality.store/assets/img/brand-wordmark.png","image":"https://www.rootedvitality.store/assets/img/hero-meal.jpg","description":"Rooted Vitality Co. helps people eat calmer, more trustworthy food through clean-label education, gut-friendly meal plans, and simple label-literacy tools.","sameAs":["https://rootedvital.gumroad.com","https://www.instagram.com/rootedvitality","https://www.youtube.com/@RootedVitality"],"contactPoint":{"@type":"ContactPoint","email":"hello@rootedvitality.store","contactType":"customer support"}}</script>
   <!-- JSON-LD: Product (Meal Map) -->
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Meal Map","description":"A food-first meal framework with a free 3-Day Meal Map and a 14-Day Meal Map plan.","brand":{"@type":"Brand","name":"Rooted Vitality Co."},"offers":[{"@type":"Offer","name":"Free 3-Day Meal Map","price":"0","priceCurrency":"USD","url":"https://rootedvitality.store/gut-reset/"},{"@type":"Offer","name":"14-Day Meal Map","price":"12","priceCurrency":"USD","url":"https://rootedvitality.store/gut-reset/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Meal Map","description":"A food-first meal framework with a free 3-Day Meal Map and a 14-Day Meal Map plan.","brand":{"@type":"Brand","name":"Rooted Vitality Co."},"offers":[{"@type":"Offer","name":"Free 3-Day Meal Map","price":"0","priceCurrency":"USD","url":"https://www.rootedvitality.store/gut-reset/"},{"@type":"Offer","name":"14-Day Meal Map","price":"12","priceCurrency":"USD","url":"https://www.rootedvitality.store/gut-reset/"}]}</script>
+
+  <!-- JSON-LD: BreadcrumbList -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.rootedvitality.store/"}]}</script>
+  <!-- JSON-LD: FAQPage -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the label scanner a medical tool?","acceptedAnswer":{"@type":"Answer","text":"No. The scanner is an educational heuristic that matches ingredients against a clean-label database. It is not a diagnosis or medical advice, so always check with a qualified healthcare provider."}},{"@type":"Question","name":"Do you store what I paste into the scanner?","acceptedAnswer":{"@type":"Answer","text":"No. Scanning runs entirely in your browser. The only thing saved is a score you explicitly choose to keep on this device via localStorage."}},{"@type":"Question","name":"Is there a free option?","acceptedAnswer":{"@type":"Answer","text":"Yes. The Free 3-Day Meal Map ($0) includes 3 days of done-for-you meals, a clean-label grocery list, and a printable plan."}},{"@type":"Question","name":"Do I need to buy supplements?","acceptedAnswer":{"@type":"Answer","text":"Not at all. The system is built on food-first habits and label literacy. Affiliate links on our Essentials page are optional and clearly disclosed."}}]}</script>
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="/assets/manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+  <!-- i18next (multilingual) + PageFind UI (static search) via CDN -->
+  <script src="https://unpkg.com/i18next@23.11.5/dist/umd/i18next.min.js" defer></script>
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script src="/pagefind/pagefind-ui.js" defer></script>
 </head>
 <body>
   <!-- ===== Header ===== -->
   <header class="site-header">
     <div class="container nav">
       <a class="brand" href="/" aria-label="Rooted Vitality Co. home">
-        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="20" cy="20" r="18" stroke="#2F4F3B" stroke-width="2"/><path d="M20 31V16" stroke="#2F4F3B" stroke-width="2" stroke-linecap="round"/><path d="M20 22c-6 0-9-4-9-9 5 0 9 3 9 9Z" fill="#2F4F3B"/><path d="M20 19c6 0 9-4 9-9-5 0-9 3-9 9Z" fill="#C78933"/></svg>
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="rvSage" x1="11" y1="12" x2="20" y2="31" gradientUnits="userSpaceOnUse"><stop stop-color="#3E6B4F"/><stop offset="1" stop-color="#243B30"/></linearGradient><linearGradient id="rvOchre" x1="29" y1="12" x2="20" y2="31" gradientUnits="userSpaceOnUse"><stop stop-color="#D79A45"/><stop offset="1" stop-color="#A9701F"/></linearGradient></defs><circle cx="20" cy="20" r="18" stroke="#C78933" stroke-width="1.3"/><path d="M20 30.5V16" stroke="#A9701F" stroke-width="2.2" stroke-linecap="round"/><path d="M20 22.5c-6.4 0-10-4.6-10-9.6 5.8 0 10 3.6 10 9.6Z" fill="url(#rvSage)"/><path d="M20 19.5c6.4 0 10-4.6 10-9.6-5.8 0-10 3.6-10 9.6Z" fill="url(#rvOchre)"/><path d="M20 17c-1.9 1.5-4 2-5.9 1.8" stroke="#EAD9B8" stroke-width="1" stroke-linecap="round" opacity=".7"/><path d="M20 17c1.9 1.5 4 2 5.9 1.8" stroke="#F3EFE8" stroke-width="1" stroke-linecap="round" opacity=".6"/></svg>
         Rooted Vitality Co.
       </a>
       <button class="nav-toggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
@@ -47,10 +62,12 @@
         <li><a href="/tools/gut-quiz/">Gut Quiz</a></li>
         <li><a href="/tools/bloating-timer/">Bloating Timer</a></li>
         <li><a href="/essentials/">Essentials</a></li>
+        <li><a href="/diet-plans/">Diet Plans</a></li>
+        <li><a href="/blog/">Journal</a></li>
       </ul>
       <div class="nav-cta">
-        <a class="btn btn-ghost btn-sm" href="/gut-reset/">Free Meal Map</a>
-        <a class="btn btn-primary btn-sm" href="/gut-reset/">Get the Meal Map</a>
+        <button id="lang-toggle" class="btn btn-ghost btn-sm" type="button" data-i18n="nav.lang">ES</button>
+        <a class="btn btn-primary btn-sm" href="/gut-reset/" data-i18n="nav.get">Get the Meal Map</a>
       </div>
     </div>
   </header>
@@ -60,12 +77,12 @@
     <section class="hero" data-cta-trigger>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">Clean-label meal habits, made calm</p>
-          <h1>Eat calmer, clearer meals — <span class="accent">without the guesswork.</span></h1>
-          <p class="lead">Rooted Vitality Co. pairs food-first meal systems with a free ingredient label scanner, so you always know exactly what's in your food — and what to skip.</p>
+        <p class="eyebrow" data-i18n="home.eyebrow">Clean-label eating, minus the guesswork</p>
+        <h1>Food you can actually trust.<br><span class="accent">Calm meals, clear labels.</span></h1>
+        <p class="lead">Rooted Vitality Co. gives you food-first meal plans and a free label scanner, so you always know what's in your food and what's worth skipping. Start with a free 3-day plan — no card, no pressure.</p>
           <div class="pill-row">
-            <a class="btn btn-primary" href="/gut-reset/">Get the free Meal Map</a>
-            <a class="btn btn-ghost" href="/tools/label-scanner/">Try the free scanner</a>
+            <a class="btn btn-primary" href="/gut-reset/" data-i18n="home.cta1">Get the free Meal Map</a>
+            <a class="btn btn-ghost" href="/tools/label-scanner/" data-i18n="home.cta2">Try the free scanner</a>
           </div>
           <div class="hero-badges">
             <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg> Clean-label first</span>
@@ -73,35 +90,25 @@
             <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg> Private by design</span>
           </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#2F4F3B"/><stop offset="1" stop-color="#3E6650"/>
-              </linearGradient>
-              <linearGradient id="berry" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#C78933"/><stop offset="1" stop-color="#BE5248"/>
-              </linearGradient>
-            </defs>
-            <circle cx="160" cy="180" r="150" fill="#E5EFE8"/>
-            <circle cx="160" cy="180" r="150" fill="none" stroke="#2F4F3B" stroke-width="2" stroke-dasharray="4 8" opacity=".4"/>
-            <!-- stem -->
-            <path d="M160 320 C160 250 160 220 160 150" stroke="#2F4F3B" stroke-width="6" fill="none" stroke-linecap="round"/>
-            <!-- left leaves -->
-            <path d="M160 250 C110 245 78 215 70 175 C120 172 158 195 160 250Z" fill="url(#leaf)"/>
-            <path d="M160 215 C118 210 92 182 86 150 C128 148 158 170 160 215Z" fill="url(#leaf)" opacity=".92"/>
-            <path d="M160 185 C128 180 108 158 104 132 C138 131 158 150 160 185Z" fill="url(#leaf)" opacity=".85"/>
-            <!-- right leaves -->
-            <path d="M160 270 C210 262 244 232 252 192 C202 190 162 212 160 270Z" fill="url(#leaf)" opacity=".95"/>
-            <path d="M160 232 C206 226 232 200 238 168 C196 166 162 186 160 232Z" fill="url(#leaf)" opacity=".88"/>
-            <!-- top sprout -->
-            <path d="M160 150 C148 138 148 120 160 104 C172 120 172 138 160 150Z" fill="url(#berry)"/>
-            <!-- berries -->
-            <circle cx="132" cy="120" r="9" fill="url(#berry)"/>
-            <circle cx="190" cy="138" r="7" fill="url(#berry)"/>
-            <circle cx="150" cy="96" r="6" fill="url(#berry)" opacity=".9"/>
-          </svg>
+        <div class="hero-art">
+          <div class="hero-photo">
+            <img src="/assets/img/hero-meal.jpg" alt="A calm, nourishing breakfast bowl on a linen table in soft morning light" width="640" height="800" />
+            <span class="hero-badge" aria-hidden="true">
+              <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="rvSage" x1="11" y1="12" x2="20" y2="31" gradientUnits="userSpaceOnUse"><stop stop-color="#3E6B4F"/><stop offset="1" stop-color="#243B30"/></linearGradient><linearGradient id="rvOchre" x1="29" y1="12" x2="20" y2="31" gradientUnits="userSpaceOnUse"><stop stop-color="#D79A45"/><stop offset="1" stop-color="#A9701F"/></linearGradient></defs><circle cx="20" cy="20" r="18" stroke="#C78933" stroke-width="1.3"/><path d="M20 30.5V16" stroke="#A9701F" stroke-width="2.2" stroke-linecap="round"/><path d="M20 22.5c-6.4 0-10-4.6-10-9.6 5.8 0 10 3.6 10 9.6Z" fill="url(#rvSage)"/><path d="M20 19.5c6.4 0 10-4.6 10-9.6-5.8 0-10 3.6-10 9.6Z" fill="url(#rvOchre)"/><path d="M20 17c-1.9 1.5-4 2-5.9 1.8" stroke="#EAD9B8" stroke-width="1" stroke-linecap="round" opacity=".7"/><path d="M20 17c1.9 1.5 4 2 5.9 1.8" stroke="#F3EFE8" stroke-width="1" stroke-linecap="round" opacity=".6"/></svg>
+            </span>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ===== Site Search (PageFind) ===== -->
+    <section class="section section--tight" style="background:var(--cream-2)">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow" data-i18n="search.eyebrow">Search</p>
+          <h2 data-i18n="search.title">Find what you need</h2>
+        </div>
+        <div id="search" class="site-search reveal"></div>
       </div>
     </section>
 
@@ -110,8 +117,8 @@
       <div class="container">
         <div class="section-head reveal">
           <p class="eyebrow">How it works</p>
-          <h2>Three small steps. One calm system.</h2>
-          <p class="lead">No extreme cleanses, no 40-supplement stacks — just a clear path from “what do I eat?” to “I’ve got this.”</p>
+          <h2>Three small steps. One calm routine.</h2>
+          <p class="lead">No extreme cleanses, no 40-pill stacks. Just a straight path from "what should I eat?" to "I've got this." You'll learn to read nutrition labels, follow a simple meal map, and build a habit that actually sticks.</p>
         </div>
         <div class="video-slot reveal" data-video-slot>
           <div class="ph">
@@ -133,22 +140,59 @@
     <section class="section section--tight" id="scanner" style="background:var(--cream-2)">
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">Live tool · free</p>
-          <h2>Ingredient Label Scanner</h2>
-          <p class="lead">Paste an ingredient list and the scanner scores it against a clean-label database — privately, on your device. Nothing you paste ever leaves your browser.</p>
+            <p class="eyebrow">Live tool · free</p>
+            <h2>Ingredient Label Scanner</h2>
+            <p class="lead">Paste any ingredient list and the scanner checks it against a clean-label database — right in your browser, privately. It's the fastest way to learn <a href="/blog/read-food-labels/" style="color:inherit;text-decoration:underline">how to read nutrition labels</a> without memorising a textbook, and nothing you paste ever leaves your device.</p>
         </div>
         <div class="tool reveal" style="max-width:820px;margin:0 auto">
           <div class="tool-head">
             <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
-            <div><h3 style="margin:0">Scan a label</h3><p class="muted" style="margin:0;font-size:.9rem">Try a sample, or paste your own.</p></div>
+            <div><h3 style="margin:0">Scan a label</h3><p class="muted" style="margin:0;font-size:.9rem">Paste a label, or scan a product barcode with your camera.</p></div>
           </div>
-          <label class="field-label" for="sage-input">Ingredient list</label>
-          <textarea id="sage-input" rows="4" placeholder="e.g. Enriched wheat flour, soybean oil, high fructose corn syrup, salt, natural flavour, sucralose, carrageenan, BHT"></textarea>
-          <div class="chips sage-chips"></div>
-          <div class="tool-actions">
-            <button class="btn btn-primary" id="sage-go" type="button">Scan with the scanner</button>
+
+          <div class="scan-modes" role="tablist">
+            <button type="button" class="scan-mode is-active" data-mode="paste">Paste label</button>
+            <button type="button" class="scan-mode" data-mode="camera">Scan barcode</button>
           </div>
-          <div id="sage-result"><p class="muted">Paste an ingredient list to begin.</p></div>
+
+          <div id="paste-pane">
+            <label class="field-label" for="sage-input">Ingredient list</label>
+            <textarea id="sage-input" rows="4" placeholder="e.g. Enriched wheat flour, soybean oil, high fructose corn syrup, salt, natural flavour, sucralose, carrageenan, BHT"></textarea>
+            <div class="chips sage-chips"></div>
+            <div class="tool-actions"><button class="btn btn-primary" id="sage-go" type="button">Scan with Sage</button></div>
+            <div id="sage-result"><p class="muted">Paste an ingredient list to begin.</p></div>
+          </div>
+
+          <div id="cam-pane" hidden>
+            <div class="cam-panel">
+              <div class="cam-stage">
+                <video id="cam-video" playsinline muted></video>
+                <canvas id="cam-canvas" hidden></canvas>
+                <div class="cam-reticle" aria-hidden="true"></div>
+                <div class="cam-status" id="cam-status">Camera off</div>
+              </div>
+              <div class="cam-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="cam-start">Start camera</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="cam-snap" hidden>Snap &amp; decode</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="cam-stop" hidden>Stop</button>
+              </div>
+              <p class="scan-note">Point your camera at a product barcode. Decoding runs entirely on your device — the image never leaves your browser.</p>
+              <div class="barcode-entry">
+                <label class="field-label" for="bc-input">Or type the barcode number</label>
+                <div class="inline">
+                  <input type="text" id="bc-input" inputmode="numeric" placeholder="e.g. 737628064502" />
+                  <button type="button" class="btn btn-gold btn-sm" id="bc-go">Look up</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="product-result"></div>
+          <div id="compare-tray" class="compare-tray" hidden>
+            <h3>Side-by-side compare</h3>
+            <div id="compare-body"></div>
+            <div class="tool-actions"><button type="button" class="btn btn-ghost btn-sm" id="compare-clear">Clear compare</button></div>
+          </div>
         </div>
       </div>
     </section>
@@ -157,18 +201,14 @@
     <section class="section" id="quiz">
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">2 minutes · personalized</p>
-          <h2>Discover your gut trigger</h2>
-          <p class="lead">Answer four quick questions and get instant, personal guidance — your free 3-Day Meal Map or the full 14-Day Meal Map.</p>
+            <p class="eyebrow">2 minutes · personalized</p>
+            <h2>Find your gut trigger</h2>
+            <p class="lead">Four quick questions, then advice you can use today — plus your free 3-Day Meal Map or the full 14-day plan. No sign-up needed to see your result.</p>
         </div>
-        <div class="tool reveal" style="max-width:820px;margin:0 auto">
-          <form id="gut-quiz">
-            <div id="quiz-questions"><p class="muted">Loading questions…</p></div>
-            <div class="tool-actions">
-              <button class="btn btn-primary" type="submit">See my result</button>
-            </div>
-          </form>
-          <div id="quiz-result"></div>
+        <div class="tool reveal" style="max-width:820px;margin:0 auto;text-align:center">
+          <p class="muted" style="margin:0 0 1.2em">Four questions about bloating, goals, label habits, and what you've already tried — your result appears right away, matched to your answers: the free 3-Day Meal Map or the full 14-day plan.</p>
+          <a class="btn btn-gold" href="/tools/gut-quiz/">Take the 4-question gut quiz →</a>
+          <p class="muted" style="margin:1em 0 0;font-size:.85rem">Free · no sign-up · about 2 minutes</p>
         </div>
       </div>
     </section>
@@ -255,14 +295,63 @@
       </div>
     </section>
 
+    <!-- ===== Feature band ===== -->
+    <section class="feature-band reveal">
+      <img src="/assets/img/ingredients.jpg" alt="Fresh whole-food ingredients: leafy greens, lemon, olive oil, nuts and seeds on marble" loading="lazy" />
+      <div class="feature-band__copy">
+        <p class="eyebrow">Food-first</p>
+        <h2>Small swaps. Steady calm.</h2>
+      </div>
+    </section>
+
+    <!-- ===== From the Journal ===== -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">From the Journal</p>
+          <h2>Read your way to calmer meals</h2>
+          <p class="lead">Short, practical guides on clean labels, gut-friendly eating, and routines that stick.</p>
+        </div>
+        <div class="grid grid-3">
+          <a class="post-card reveal" href="/blog/read-food-labels/">
+            <div class="post-thumb"><img src="/assets/img/journal-labels.jpg" alt="Clean-label pantry flatlay with whole grains, olive oil and herbs" loading="lazy" /></div>
+            <div class="post-body">
+              <span class="post-cat">Clean Labels</span>
+              <h3>How to read a food label in 60 seconds</h3>
+              <p class="muted">Three spots on the pack that tell you more than the marketing on the front.</p>
+              <span class="post-more">Read article →</span>
+            </div>
+          </a>
+          <a class="post-card reveal" href="/blog/gut-friendly-swaps/">
+            <div class="post-thumb"><img src="/assets/img/journal-gut.jpg" alt="A creamy yogurt bowl with fermented foods, fruit and nuts" loading="lazy" /></div>
+            <div class="post-body">
+              <span class="post-cat">Gut Health</span>
+              <h3>6 gut-friendly swaps you can make this week</h3>
+              <p class="muted">Easy, food-first changes — from jowar to makhana — that settle your digestion.</p>
+              <span class="post-more">Read article →</span>
+            </div>
+          </a>
+          <a class="post-card reveal" href="/blog/calm-meal-routine/">
+            <div class="post-thumb"><img src="/assets/img/journal-routine.jpg" alt="A balanced plate of roasted vegetables, greens and grains with a cup of tea" loading="lazy" /></div>
+            <div class="post-body">
+              <span class="post-cat">Routines</span>
+              <h3>Build a calm meal routine that actually sticks</h3>
+              <p class="muted">Anchor one meal, shop once, and stop starting over every Monday.</p>
+              <span class="post-more">Read article →</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== Final CTA ===== -->
     <section class="section center">
       <div class="container reveal">
         <h2>Start with the free 3-Day Meal Map.</h2>
         <p class="lead">No card, no pressure — just the first clean step today.</p>
         <div class="pill-row" style="justify-content:center">
-          <a class="btn btn-primary" href="/gut-reset/">Get the free Meal Map</a>
-          <a class="btn btn-ghost" href="/tools/gut-quiz/">Take the gut quiz</a>
+          <a class="btn btn-primary" href="/gut-reset/" data-i18n="home.cta1">Get the free Meal Map</a>
+          <a class="btn btn-ghost" href="/tools/gut-quiz/" data-i18n="home.quiz">Take the gut quiz</a>
         </div>
       </div>
     </section>
@@ -274,7 +363,7 @@
       <div class="foot-grid">
         <div>
           <div class="foot-brand">
-            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="20" cy="20" r="18" stroke="#fff" stroke-width="2"/><path d="M20 31V16" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M20 22c-6 0-9-4-9-9 5 0 9 3 9 9Z" fill="#fff"/><path d="M20 19c6 0 9-4 9-9-5 0-9 3-9 9Z" fill="#C78933"/></svg>
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="20" cy="20" r="18" stroke="#E9D9B8" stroke-width="1.3"/><path d="M20 30.5V16" stroke="#E9D9B8" stroke-width="2.2" stroke-linecap="round"/><path d="M20 22.5c-6.4 0-10-4.6-10-9.6 5.8 0 10 3.6 10 9.6Z" fill="#EDE3D2"/><path d="M20 19.5c6.4 0 10-4.6 10-9.6-5.8 0-10 3.6-10 9.6Z" fill="#C78933"/><path d="M20 17c-1.9 1.5-4 2-5.9 1.8" stroke="#C9B79A" stroke-width="1" stroke-linecap="round" opacity=".6"/><path d="M20 17c1.9 1.5 4 2 5.9 1.8" stroke="#F3EFE8" stroke-width="1" stroke-linecap="round" opacity=".5"/></svg>
             Rooted Vitality Co.
           </div>
           <p class="foot-note">Calm, clinical, plant-forward nutrition for real life — built on clean labels and small daily systems.</p>
@@ -282,7 +371,7 @@
         <div class="foot-col"><h4>Shop</h4><ul>
           <li><a href="/gut-reset/">Meal Map</a></li>
           <li><a href="/essentials/">Essentials</a></li>
-          <li><a href="/gut-reset/">Free 3-Day Meal Map</a></li>
+          <li><a href="/free-meal-map/">Free 3-Day Meal Map</a></li>
         </ul></div>
         <div class="foot-col"><h4>Tools</h4><ul>
           <li><a href="/tools/label-scanner/">Label Scanner</a></li>
@@ -303,6 +392,7 @@
         <span>© <span id="year"></span> Rooted Vitality Co. · rootedvitality.store</span>
         <span>Affiliate disclosure: some links may earn a commission at no extra cost to you.</span>
       </div>
+      <p class="foot-sources">Educational references include the Government of India's Vedic Heritage Portal (Ministry of Culture) and established nutrition guidance from the U.S. FDA. Traditions inform our approach; they are not medical advice.</p>
     </div>
   </footer>
 
@@ -311,6 +401,10 @@
     <div class="cta-txt">Get the free 3-Day Meal Map<small>no card · start today</small></div>
     <a class="btn btn-gold" href="/gut-reset/">Get the Meal Map</a>
   </div>
+
+  <!-- i18n translations + bootstrap (PageFind + SW init live in site.js) -->
+  <script src="/assets/i18n/translations.js"></script>
+  <script src="/assets/js/i18n.js" defer></script>
 
   <script src="/assets/js/site.js"></script>
   <script src="/assets/js/tools.js"></script>

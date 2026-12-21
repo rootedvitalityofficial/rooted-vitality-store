@@ -1,0 +1,14 @@
+{
+  "name": "rooted-vitality-store",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Rooted Vitality Co. — static site with i18n, PWA (Workbox) and static search (PageFind).",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "pagefind": "^1.3.0",
+    "playwright": "^1.48.2",
+    "workbox-cli": "^7.3.0"
+  }
+}
