@@ -164,7 +164,16 @@ document.addEventListener("DOMContentLoaded", function(){
   document.querySelectorAll("[data-checkout]").forEach(a=>{ a.href = cfgCheckout(a.dataset.checkout); });
   document.querySelectorAll("[data-affiliate]").forEach(a=>{
     const u = SITE_CONFIG.affiliate[a.dataset.affiliate];
-    if(u && u.trim()) a.href = u;
+    if(u && u.trim()){
+      a.href = u;
+      a.target = "_blank";
+      a.rel = "sponsored noopener nofollow";
+    } else {
+      a.addEventListener("click", e=>{
+        e.preventDefault();
+        toast("Live pricing link lands shortly — meanwhile, start free.");
+      });
+    }
   });
   const y = document.getElementById("year"); if(y) y.textContent = new Date().getFullYear();
 

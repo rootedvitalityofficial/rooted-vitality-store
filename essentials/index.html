@@ -3,20 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Essentials — Rooted Vitality Co.</title>
-  <meta name="description" content="A small, curated set of gut-friendly essentials we actually recommend. Affiliate links are clearly disclosed." />
+  <title>Essentials — clean-label picks we actually recommend — Rooted Vitality Co.</title>
+  <meta name="description" content="Five gut-friendly essentials we'd suggest to a friend — probiotics, magnesium, greens, metabolic support, and collagen. FTC-disclosed affiliate picks behind a documented editorial standard." />
+  <meta name="theme-color" content="#2F4F3B" />
   <link rel="canonical" href="https://www.rootedvitality.store/essentials/" />
+
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Essentials — Rooted Vitality Co." />
-  <meta property="og:description" content="A curated set of gut-friendly essentials, clearly disclosed." />
+  <meta property="og:site_name" content="Rooted Vitality Co." />
+  <meta property="og:title" content="Essentials — clean-label picks we actually recommend" />
+  <meta property="og:description" content="Five curated essentials behind a documented editorial standard. Affiliate links, clearly disclosed." />
   <meta property="og:url" content="https://www.rootedvitality.store/essentials/" />
   <meta property="og:image" content="https://www.rootedvitality.store/assets/img/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
+
   <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/css/styles.css" />
+  <link rel="manifest" href="/assets/manifest.webmanifest" />
+
+  <!-- JSON-LD: FAQPage -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are these affiliate links?","acceptedAnswer":{"@type":"Answer","text":"Yes. If you buy through our links we may earn a commission at no extra cost to you. It never changes our recommendations or your price — the disclosure sits at the top of this page, in the footer, and on every pick."}},{"@type":"Question","name":"Do you sell these products yourselves?","acceptedAnswer":{"@type":"Answer","text":"No. Purchases happen directly with the brand or its retail partner. We curate, explain, and link — the transaction, shipping, and returns all live with the seller."}},{"@type":"Question","name":"How do you choose what gets listed?","acceptedAnswer":{"@type":"Answer","text":"Four rules: labels you can actually read, claims that stay in their lane, testing where it counts, and price per serving that makes sense. If a product needs a glossary to explain its ingredient list, it doesn't make the list."}},{"@type":"Question","name":"I'm not sure where to start.","acceptedAnswer":{"@type":"Answer","text":"Take the two-minute Gut Quiz for a personalised next step, or start free with the 3-Day Meal Map — no purchase required. The essentials are optional upgrades, not prerequisites."}}]}</script>
 </head>
 <body>
   <header class="site-header">
@@ -32,56 +40,189 @@
         <li><a href="/tools/gut-quiz/">Gut Quiz</a></li>
         <li><a href="/tools/bloating-timer/">Bloating Timer</a></li>
         <li><a href="/essentials/">Essentials</a></li>
+        <li><a href="/diet-plans/">Diet Plans</a></li>
+        <li><a href="/blog/">Journal</a></li>
       </ul>
       <div class="nav-cta">
-        <a class="btn btn-ghost btn-sm" href="/free-meal-map/">Free Sheet</a>
+        <button id="lang-toggle" class="btn btn-ghost btn-sm" type="button" data-i18n="nav.lang">ES</button>
+        <a class="btn btn-ghost btn-sm" href="/free-meal-map/">Free Meal Map</a>
         <a class="btn btn-primary btn-sm" href="/gut-reset/">Get the Meal Map</a>
       </div>
     </div>
   </header>
 
   <main>
+    <!-- ===== Hero ===== -->
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">Curated · transparent</p>
+          <p class="eyebrow">Curated · transparent · five picks only</p>
           <h1>Essentials we <span class="accent">actually recommend</span></h1>
-          <p class="lead">A short list of gut-friendly staples — no endless promo grid. Every affiliate link is clearly marked and earns us a small commission at no extra cost to you.</p>
+          <p class="lead">A short list of gut-friendly staples — no endless promo grid. Every pick passes our editorial standard, every affiliate link is disclosed, and you always pay the brand's price.</p>
+          <div class="hero-badges">
+            <span class="badge">Clean-label screened</span>
+            <span class="badge">FTC-disclosed, always</span>
+            <span class="badge">Editor-picked, never crowded</span>
+          </div>
+          <div class="pill-row">
+            <a class="btn btn-primary" href="#the-edit">See the five picks</a>
+            <a class="btn btn-ghost" href="/tools/gut-quiz/">Not sure? Take the quiz</a>
+          </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="160" cy="160" r="146" fill="#E5EFE8"/>
-            <rect x="100" y="110" width="120" height="120" rx="16" fill="#fff" stroke="#2F4F3B" stroke-width="3"/>
-            <path d="M130 170l22 22 38-46" stroke="#2F4F3B" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="160" cy="80" r="16" fill="#C78933"/>
-          </svg>
+        <div class="hero-photo">
+          <img src="/assets/img/ingredients.jpg" alt="A clean pantry shelf with olive oil, legumes, and whole staples" />
         </div>
       </div>
     </section>
 
+    <!-- ===== The edit ===== -->
+    <section class="section" id="the-edit">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">The edit</p>
+          <h2>Five staples. That's the whole shop.</h2>
+          <p class="lead">Each category earned its place the same way: a label you can read, a claim that stays in its lane, and a price per serving that makes sense.</p>
+        </div>
+
+        <div class="ftc-note">
+          <span aria-hidden="true">ℹ</span>
+          <span><b>FTC affiliate disclosure:</b> Rooted Vitality Co. may receive a commission if you purchase through the links below. This does not affect our recommendations or your price — you pay the same either way. We only list products we'd suggest to a friend.</span>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:30px">
+          <div class="card prod reveal">
+            <div class="card-media"><img src="/assets/img/ess-prodentim.jpg" alt="Creamy probiotic yogurt with fresh fruit" loading="lazy" /></div>
+            <p class="post-cat">Daily flora</p>
+            <h3>Daily Probiotic</h3>
+            <p>A straightforward daily probiotic for flora balance — look for named strains and clear testing language on the label, not just a big CFU number.</p>
+            <a class="btn btn-gold" data-affiliate="probiotics" href="#">View current price</a>
+            <span class="aff-tag">Affiliate link</span>
+          </div>
+          <div class="card prod reveal">
+            <div class="card-media"><img src="/assets/img/ess-nervesana.jpg" alt="Magnesium capsules beside a calm candle and herbal tea" loading="lazy" /></div>
+            <p class="post-cat">Calm &amp; sleep</p>
+            <h3>Magnesium Bisglycinate</h3>
+            <p>A gentle, well-absorbed form for evenings — built for a calm routine, settled sleep, and the gut-brain axis.</p>
+            <a class="btn btn-gold" data-affiliate="magnesium" href="#">View current price</a>
+            <span class="aff-tag">Affiliate link</span>
+          </div>
+          <div class="card prod reveal">
+            <div class="card-media"><img src="/assets/img/ess-pep-tonic.jpg" alt="A glass of vibrant green superfood smoothie" loading="lazy" /></div>
+            <p class="post-cat">Everyday nutrition</p>
+            <h3>Daily Greens</h3>
+            <p>A 50+ superfood drink with prebiotics — digestion and everyday vitality in one glass, no mystical claims required.</p>
+            <a class="btn btn-gold" data-affiliate="cleanPantry" href="#">View current price</a>
+            <span class="aff-tag">Affiliate link</span>
+          </div>
+          <div class="card prod reveal">
+            <div class="card-media"><img src="/assets/img/ess-glucosana.jpg" alt="A balanced plate of berries, greens and wholegrains" loading="lazy" /></div>
+            <p class="post-cat">Metabolic</p>
+            <h3>Metabolic Balance</h3>
+            <p>A daily metabolic-support formula designed to sit alongside a balanced, plant-forward routine — not replace one.</p>
+            <a class="btn btn-gold" data-affiliate="glucosana" href="#">View current price</a>
+            <span class="aff-tag">Affiliate link</span>
+          </div>
+          <div class="card prod reveal">
+            <div class="card-media"><img src="/assets/img/ess-collagen.jpg" alt="A jar of collagen powder with a whisked bowl and fruit" loading="lazy" /></div>
+            <p class="post-cat">Skin, gut &amp; joints</p>
+            <h3>Collagen Peptides</h3>
+            <p>A daily collagen peptide blend to support gut lining, skin, and joints as part of your everyday wellness routine.</p>
+            <a class="btn btn-gold" data-affiliate="collagen" href="#">View current price</a>
+            <span class="aff-tag">Affiliate link</span>
+          </div>
+          <div class="card reveal" style="display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#fff,var(--cream-2))">
+            <p class="post-cat">Prefer to start free?</p>
+            <h3>The $0 option</h3>
+            <p>Everything above is optional. The free 3-Day Meal Map gives you a full three days of meals, a clean-label grocery list, and zero pressure.</p>
+            <a class="btn btn-primary" href="/free-meal-map/">Get the free Meal Map</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== The Rooted Standard ===== -->
+    <section class="section section--tight" style="background:var(--cream-2)">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Why these five</p>
+          <h2>The Rooted Standard</h2>
+          <p class="lead">Four rules decide what makes this page. Break one, you're off the list — that's the whole algorithm.</p>
+        </div>
+        <div class="grid grid-2">
+          <div class="card reveal">
+            <h3>1 · Labels you can read</h3>
+            <p>Short ingredient lists you can pronounce without a glossary. If a product needs a dictionary to explain what's inside, it doesn't make the list.</p>
+          </div>
+          <div class="card reveal">
+            <h3>2 · Claims in their lane</h3>
+            <p>Structure-and-function language only — "supports your routine," never "cures, treats, or prevents." Packaging that promises miracles usually delivers marketing.</p>
+          </div>
+          <div class="card reveal">
+            <h3>3 · Testing where it counts</h3>
+            <p>Supplements are unregulated shelf space; third-party testing is the floor, not a bonus. We look for it before anything else.</p>
+          </div>
+          <div class="card reveal">
+            <h3>4 · Price per serving, not per tub</h3>
+            <p>The sticker price lies; the cost per serving doesn't. We compare on what a month of actually using it costs.</p>
+          </div>
+        </div>
+        <p class="muted center" style="margin-top:22px">Read the full reasoning in our <a href="/editorial-policy/">editorial policy</a>.</p>
+      </div>
+    </section>
+
+    <!-- ===== How to choose ===== -->
     <section class="section">
       <div class="container">
-        <div style="margin-top:0">
-          <b>FTC affiliate disclosure:</b> Rooted Vitality Co. may receive a commission if you purchase through the links below. This does not affect our recommendations or your price. We only list products we'd suggest to a friend.
+        <div class="section-head reveal">
+          <p class="eyebrow">How to choose</p>
+          <h2>Three steps, no guesswork</h2>
         </div>
-        <div class="grid grid-3" style="margin-top:30px">
+        <div class="grid grid-3">
           <div class="card reveal">
-            <div class="card-media"><img src="/assets/img/ess-prodentim.jpg" alt="Creamy probiotic yogurt with fresh fruit" loading="lazy" /></div>
-            <h3>Probiotic</h3><p>A well-formulated, third-party-tested probiotic to support daily flora balance.</p><a class="btn btn-gold btn-sm" data-affiliate="probiotics" href="#">View option</a></div>
+            <span class="step-num">1</span>
+            <h3>Take the Gut Quiz</h3>
+            <p>Two minutes, four questions — you get a personalised next step before you spend anything.</p>
+            <a class="post-more" href="/tools/gut-quiz/">Start the quiz →</a>
+          </div>
           <div class="card reveal">
-            <div class="card-media"><img src="/assets/img/ess-nervesana.jpg" alt="Magnesium capsules beside a calm candle and herbal tea" loading="lazy" /></div>
-            <h3>Magnesium</h3><p>A gentle, well-absorbed magnesium bisglycinate to support calm, sleep, and the gut-brain axis.</p><a class="btn btn-gold btn-sm" data-affiliate="magnesium" href="#">View option</a></div>
+            <span class="step-num">2</span>
+            <h3>Check any label</h3>
+            <p>Considering something not on this list? Paste the ingredient panel into the Label Scanner and let Sage read it for you.</p>
+            <a class="post-more" href="/tools/label-scanner/">Open the scanner →</a>
+          </div>
           <div class="card reveal">
-            <div class="card-media"><img src="/assets/img/ess-pep-tonic.jpg" alt="A glass of vibrant green superfood smoothie" loading="lazy" /></div>
-            <h3>Daily Greens &amp; Superfood</h3><p>A 50+ superfood daily drink with prebiotics to support digestion, immunity, and everyday vitality.</p><a class="btn btn-gold btn-sm" data-affiliate="cleanPantry" href="#">View option</a></div>
-          <div class="card reveal">
-            <div class="card-media"><img src="/assets/img/ess-glucosana.jpg" alt="A balanced plate of berries, greens and wholegrains" loading="lazy" /></div>
-            <h3>Blood Sugar Balance</h3><p>A daily metabolic-support formula to help keep blood sugar steady as part of a balanced, plant-forward routine.</p><a class="btn btn-gold btn-sm" data-affiliate="glucosana" href="#">View option</a></div>
-          <div class="card reveal">
-            <div class="card-media"><img src="/assets/img/ess-collagen.jpg" alt="A jar of collagen powder with a whisked bowl and fruit" loading="lazy" /></div>
-            <h3>Collagen Support</h3><p>A daily collagen peptide blend to support a healthy gut lining, skin, and joints as part of your wellness routine.</p><a class="btn btn-gold btn-sm" data-affiliate="collagen" href="#">View option</a></div>
+            <span class="step-num">3</span>
+            <h3>Start free anyway</h3>
+            <p>The 3-Day Meal Map costs nothing and needs no card. Foundations first, extras whenever you're ready.</p>
+            <a class="post-more" href="/free-meal-map/">Get it free →</a>
+          </div>
         </div>
-        <p class="muted center" style="margin-top:28px">Prefer to start free? Grab the <a href="/free-meal-map/">Free 3-Day Meal Map ($0)</a> — no purchase required.</p>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="section section--tight" style="background:var(--soft-sage)">
+      <div class="container" style="max-width:820px">
+        <div class="section-head reveal">
+          <p class="eyebrow">Before you click</p>
+          <h2>Straight answers</h2>
+        </div>
+        <div class="faq-item"><h3>Are these affiliate links?</h3><p>Yes. If you buy through our links we may earn a commission at no extra cost to you. It never changes our recommendations or your price — the disclosure sits at the top of this page, in the footer, and on every pick.</p></div>
+        <div class="faq-item"><h3>Do you sell these products yourselves?</h3><p>No. Purchases happen directly with the brand or its retail partner. We curate, explain, and link — the transaction, shipping, and returns all live with the seller.</p></div>
+        <div class="faq-item"><h3>How do you choose what gets listed?</h3><p>Four rules: labels you can actually read, claims that stay in their lane, testing where it counts, and price per serving that makes sense. If a product needs a glossary to explain its ingredient list, it doesn't make the list.</p></div>
+        <div class="faq-item"><h3>I'm not sure where to start.</h3><p>Take the two-minute <a href="/tools/gut-quiz/">Gut Quiz</a> for a personalised next step, or start free with the <a href="/free-meal-map/">3-Day Meal Map</a> — no purchase required. The essentials are optional upgrades, not prerequisites.</p></div>
+      </div>
+    </section>
+
+    <!-- ===== Final CTA ===== -->
+    <section class="section center">
+      <div class="container reveal">
+        <h2 style="font-family:var(--serif);color:var(--deep-sage)">Start with a plan you'll actually follow</h2>
+        <p class="lead" style="margin:0 auto 22px">Our free Meal Map turns the ideas into a week you can cook — no card, no willpower required.</p>
+        <div class="pill-row" style="justify-content:center">
+          <a class="btn btn-primary" href="/free-meal-map/">Get the free Meal Map</a>
+          <a class="btn btn-ghost" href="/tools/gut-quiz/">Take the Gut Quiz</a>
+        </div>
       </div>
     </section>
   </main>
@@ -94,7 +235,7 @@
             <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="20" cy="20" r="18" stroke="#E9D9B8" stroke-width="1.3"/><path d="M20 30.5V16" stroke="#E9D9B8" stroke-width="2.2" stroke-linecap="round"/><path d="M20 22.5c-6.4 0-10-4.6-10-9.6 5.8 0 10 3.6 10 9.6Z" fill="#EDE3D2"/><path d="M20 19.5c6.4 0 10-4.6 10-9.6-5.8 0-10 3.6-10 9.6Z" fill="#C78933"/><path d="M20 17c-1.9 1.5-4 2-5.9 1.8" stroke="#C9B79A" stroke-width="1" stroke-linecap="round" opacity=".6"/><path d="M20 17c1.9 1.5 4 2 5.9 1.8" stroke="#F3EFE8" stroke-width="1" stroke-linecap="round" opacity=".5"/></svg>
             Rooted Vitality Co.
           </div>
-          <p class="foot-note">Calm, clinical, plant-forward gut health for real life — built on clean labels and small daily systems.</p>
+          <p class="foot-note">Calm, food-first nutrition for real life — built on clean labels and small daily systems.</p>
         </div>
         <div class="foot-col"><h4>Shop</h4><ul>
           <li><a href="/gut-reset/">Meal Map</a></li>
@@ -102,7 +243,7 @@
           <li><a href="/free-meal-map/">Free 3-Day Meal Map</a></li>
         </ul></div>
         <div class="foot-col"><h4>Tools</h4><ul>
-          <li><a href="/tools/label-scanner/">Sage Scanner</a></li>
+          <li><a href="/tools/label-scanner/">Label Scanner</a></li>
           <li><a href="/tools/gut-quiz/">Gut Quiz</a></li>
           <li><a href="/tools/bloating-timer/">Bloating Timer</a></li>
         </ul></div>
@@ -116,6 +257,7 @@
       <div class="disclaimer">
         <b>Medical disclaimer:</b> Rooted Vitality Co. provides educational information about nutrition and wellness. We are not a medical practice, and nothing here is a diagnosis, treatment, or substitute for advice from your physician. Consult a qualified healthcare provider before changing your diet, starting supplements, or if you have a health condition.
       </div>
+      <p class="foot-sources">Educational references include the Government of India's Vedic Heritage Portal (Ministry of Culture) and established nutrition guidance from the U.S. FDA. Traditions inform our approach; they are not medical advice.</p>
       <div class="foot-bottom">
         <span>© <span id="year"></span> Rooted Vitality Co. · rootedvitality.store</span>
         <span>Affiliate disclosure: some links may earn a commission at no extra cost to you.</span>
@@ -123,6 +265,13 @@
     </div>
   </footer>
 
+  <div class="sticky-cta" role="region" aria-label="Quick checkout">
+    <div class="cta-txt">Get the free 3-Day Meal Map<small>no card · start today</small></div>
+    <a class="btn btn-gold" href="/gut-reset/">Get the Meal Map</a>
+  </div>
+
+  <script src="/assets/i18n/translations.js"></script>
+  <script src="/assets/js/i18n.js" defer></script>
   <script src="/assets/js/site.js"></script>
   <script src="/assets/js/tools.js"></script>
 </body>
