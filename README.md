@@ -1,6 +1,7 @@
 # Rooted Vitality Co. — Open-Source Website
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/rootedvitalityofficial/rooted-vitality-store/actions/workflows/vercel-deploy.yml/badge.svg)](https://github.com/rootedvitalityofficial/rooted-vitality-store/actions/workflows/vercel-deploy.yml)
 [![Static Site](https://img.shields.io/badge/site-static%20HTML%2FCSS%2FJS-8ba888)](https://www.rootedvitality.store)
 [![Deployed on Vercel](https://img.shields.io/badge/deployed-Vercel-000000?logo=vercel&logoColor=white)](https://www.rootedvitality.store)
 
@@ -41,6 +42,8 @@ npx serve public     # or any static file server
 ```
 
 Deploy: connect the repo to Vercel with **Output Directory = `public`** and root directory = repo root.
+
+**CI:** every push/PR runs GitHub Actions validation — `node --check` on the JS entry points, a SHA-256 integrity manifest over the 17 core production files, and `release.mjs --check`. Production publishing runs via the Vercel CLI (`node build.mjs` → `vercel deploy --prod`); the API-based deploy job is intentionally `workflow_dispatch`-only.
 
 ## Project structure
 

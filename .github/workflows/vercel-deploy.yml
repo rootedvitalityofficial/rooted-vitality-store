@@ -38,7 +38,10 @@ jobs:
           node .github/release.mjs --check
 
       - name: Deploy to Vercel production and verify
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        # Manual-only: production is published via Vercel CLI from the maintainers'
+        # environment (full build -> public/). Trigger this job by hand only after
+        # release.mjs's file list covers the complete site.
+        if: github.event_name == 'workflow_dispatch'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
