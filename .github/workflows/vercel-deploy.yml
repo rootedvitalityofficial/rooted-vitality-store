@@ -47,3 +47,26 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: node .github/release.mjs
+
+      - name: Ping IndexNow with all sitemap URLs (Bing/Yandex)
+        # Fires only after a manual production deploy, so search engines
+        # learn about changed URLs the moment they go live.
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          python3 - <<'EOF'
+          import re, json, urllib.request
+          sm = open('sitemap.xml', encoding='utf-8').read()
+          urls = re.findall(r'<loc>(.*?)</loc>', sm)
+          body = json.dumps({
+              'host': 'www.rootedvitality.store',
+              'key': 'bc78b4ed67a657b66a656f4ad9dda2b7',
+              'keyLocation': 'https://www.rootedvitality.store/bc78b4ed67a657b66a656f4ad9dda2b7.txt',
+              'urlList': urls,
+          }).encode()
+          req = urllib.request.Request(
+              'https://api.indexnow.org/indexnow',
+              data=body,
+              headers={'Content-Type': 'application/json; charset=utf-8'},
+          )
+          print(f'IndexNow pinged {len(urls)} URLs: HTTP {urllib.request.urlopen(req, timeout=30).status}')
+          EOF
