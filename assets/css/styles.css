@@ -479,3 +479,14 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:var(--ochre);b
 @media(max-width:1200px){
   .hero .hero-photo{max-width:440px;margin:0 auto}
 }
+
+/* ── Editorial affiliate links: visible affordance (clicks = earnings) ── */
+p a[href*="tatrck"]{
+  color:var(--deep-sage);
+  font-weight:600;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  text-decoration-thickness:1.5px;
+  text-decoration-color:rgba(199,137,51,.65);
+}
+p a[href*="tatrck"]:hover{color:var(--ochre-dark);text-decoration-color:var(--ochre-dark)}
