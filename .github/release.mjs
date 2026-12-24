@@ -1,7 +1,7 @@
 import {readFileSync,appendFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {setTimeout as wait} from 'node:timers/promises';
-const routes=['/','/gut-reset','/essentials','/tools/gut-quiz','/tools/bloating-timer','/tools/label-scanner','/legal/privacy','/legal/terms','/legal/refund-policy','/buyers/swap-bible'];
+const routes=['/','/gut-reset','/essentials','/tools/gut-quiz','/tools/bloating-timer','/tools/label-scanner','/legal/privacy','/legal/terms','/legal/refund-policy','/buyers/swap-bible','/blog','/blog/bloating-digestion-ajirna','/blog/calm-meal-routine','/blog/collagen-peptides','/blog/desk-job-brain-fog','/blog/evening-wind-down','/blog/gut-friendly-swaps','/blog/magnesium-glycinate-vs-citrate','/blog/old-food-traditions-agree','/blog/over-nourished-balance','/blog/read-food-labels','/diet-plans','/diet-plans/40-plus','/diet-plans/active-days','/diet-plans/budget-meals','/diet-plans/clean-label-gen-z','/diet-plans/eating-well-through-menopause','/diet-plans/foods-for-skin','/diet-plans/fourth-trimester-meals','/diet-plans/mediterranean-style','/diet-plans/nourishment-as-you-age','/diet-plans/plant-forward','/diet-plans/student-meals','/diet-plans/travel-meals','/diet-plans/working-people','/editorial-policy','/free-meal-map','/our-experts'];
 const pages=routes.map(r=>r==='/'?'index.html':r.slice(1)+'/index.html');
 const paths=[...pages,'assets/js/site.js','assets/js/tools.js','assets/css/styles.css','assets/img/favicon.svg','assets/img/og-image.svg','buyers/swap-bible/app.js','api/_lib/gate.js','api/_content/prose.js','api/redeem.js','api/companion-content.js','assets/data/swap_registry.json','robots.txt','sitemap.xml','vercel.json'];
 const files=paths.map(file=>{
