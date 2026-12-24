@@ -1,9 +1,9 @@
 import {readFileSync,appendFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {setTimeout as wait} from 'node:timers/promises';
-const routes=['/','/gut-reset','/essentials','/tools/gut-quiz','/tools/bloating-timer','/tools/label-scanner','/legal/privacy','/legal/terms','/legal/refund-policy'];
+const routes=['/','/gut-reset','/essentials','/tools/gut-quiz','/tools/bloating-timer','/tools/label-scanner','/legal/privacy','/legal/terms','/legal/refund-policy','/buyers/swap-bible'];
 const pages=routes.map(r=>r==='/'?'index.html':r.slice(1)+'/index.html');
-const paths=[...pages,'assets/js/site.js','assets/js/tools.js','assets/css/styles.css','assets/img/favicon.svg','assets/img/og-image.svg','robots.txt','sitemap.xml','vercel.json'];
+const paths=[...pages,'assets/js/site.js','assets/js/tools.js','assets/css/styles.css','assets/img/favicon.svg','assets/img/og-image.svg','buyers/swap-bible/app.js','api/_lib/gate.js','api/_content/prose.js','api/redeem.js','api/companion-content.js','assets/data/swap_registry.json','robots.txt','sitemap.xml','vercel.json'];
 const files=paths.map(file=>{
  const bytes=readFileSync(file); const data=bytes.toString('utf8');
  assert(bytes.length && bytes.equals(Buffer.from(data)),file);

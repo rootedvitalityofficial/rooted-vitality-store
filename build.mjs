@@ -12,7 +12,7 @@ const OUT = resolve(root, 'public');
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
-const skip = new Set(['node_modules', '.git', 'dist', 'public', '.vercel']);
+const skip = new Set(['node_modules', '.git', 'dist', 'public', '.vercel', 'api']);
 function copyDir(from, to) {
   for (const entry of readdirSync(from)) {
     if (skip.has(entry)) continue;

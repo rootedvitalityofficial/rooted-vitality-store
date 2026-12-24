@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Buyer Companion — Clean-Label Pantry Swap Bible — Rooted Vitality Co.</title>
+  <link rel="canonical" href="https://www.rootedvitality.store/buyers/swap-bible/">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <style>
+    .gate-wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
+    .gate-card { background: var(--cream-2, #F3EFE8); border: 1px solid var(--line, #E2DACF);
+      border-radius: 18px; padding: 32px 28px; }
+    .gate-eyebrow { font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--ochre-dark, #A9701F); font-weight: 700; margin: 0 0 8px; }
+    .gate-card h1 { font-family: var(--serif, Georgia, serif); color: var(--deep-sage, #2F4F3B);
+      font-size: clamp(1.4rem, 3.5vw, 2rem); margin: 0 0 6px; line-height: 1.2; }
+    .gate-sub { color: var(--muted, #5C6B62); font-size: .95rem; margin: 0 0 20px; }
+    .gate-form { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 10px; }
+    .gate-form input { flex: 1 1 260px; padding: 13px 15px; font-size: 1rem; border: 1px solid var(--line, #E2DACF);
+      border-radius: 12px; background: #fff; color: var(--ink, #22302A); font-family: inherit; }
+    .gate-form input:focus { outline: 2px solid var(--deep-sage, #2F4F3B); outline-offset: 1px; }
+    .gate-form button { padding: 13px 26px; font-size: 1rem; font-weight: 700; border: 0; cursor: pointer;
+      border-radius: 12px; background: var(--deep-sage, #2F4F3B); color: #fff; font-family: inherit; }
+    .gate-form button[disabled] { opacity: .6; cursor: wait; }
+    .gate-status { min-height: 1.4em; font-size: .92rem; margin: 4px 0 0; }
+    .gate-status.err { color: var(--terracotta, #BE5248); }
+    .gate-status.ok { color: var(--deep-sage, #2F4F3B); }
+    .gate-hint { font-size: .85rem; color: var(--muted, #5C6B62); }
+    .gate-hint a { color: var(--deep-sage, #2F4F3B); }
+    .gate-support { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line, #E2DACF);
+      font-size: .88rem; color: var(--muted, #5C6B62); }
+    .gate-support b { color: var(--ink, #22302A); }
+    .disclaimer { font-size: .8rem; color: var(--muted, #5C6B62); background: #fff;
+      border: 1px solid var(--line, #E2DACF); border-left: 3px solid var(--deep-sage, #2F4F3B);
+      border-radius: 10px; padding: 12px 14px; margin-top: 22px; line-height: 1.55; }
+    .gate-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: .74rem; color: var(--muted, #5C6B62); margin-top: 18px; }
+    /* ---- companion (post-unlock) ---- */
+    #companion { display: none; }
+    #companion.on { display: block; }
+    #gate-shell.off { display: none; }
+    .cmp-controls { position: sticky; top: 0; z-index: 5; background: var(--cream, #FAF8F5);
+      border-bottom: 1px solid var(--line, #E2DACF); padding: 12px 0; margin-bottom: 8px;
+      display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .cmp-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .cmp-group .lbl { font-size: .7rem; font-weight: 700; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--muted, #5C6B62); }
+    .chip { border: 1px solid var(--line, #E2DACF); background: #fff; color: var(--ink, #22302A);
+      border-radius: 999px; padding: 6px 14px; font-size: .82rem; cursor: pointer; font-family: inherit; }
+    .chip[aria-checked="true"], .chip[aria-pressed="true"] { background: var(--deep-sage, #2F4F3B);
+      color: #fff; border-color: var(--deep-sage, #2F4F3B); font-weight: 700; }
+    .cmp-section { margin: 34px 0; }
+    .cmp-section h2 { font-family: var(--serif, Georgia, serif); color: var(--deep-sage, #2F4F3B);
+      font-size: 1.45rem; margin: 0 0 4px; }
+    .cmp-section .lead { color: var(--muted, #5C6B62); font-size: .93rem; margin: 0 0 14px; }
+    table.cmp { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    table.cmp th { background: var(--deep-sage, #2F4F3B); color: #fff; text-align: left;
+      padding: 9px 11px; font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; }
+    table.cmp td { padding: 9px 11px; border-bottom: 1px solid var(--line, #E2DACF); vertical-align: top; }
+    table.cmp tr:nth-child(even) td { background: var(--cream-2, #F3EFE8); }
+    .code-pill { background: var(--deep-sage, #2F4F3B); color: #fff; border-radius: 6px;
+      padding: 2px 8px; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+    .conf { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+      color: var(--ochre-dark, #A9701F); }
+    .conf.medium { color: var(--terracotta, #BE5248); }
+    .sev { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: .7rem; font-weight: 700; }
+    .sev.bad { background: #F8E7E4; color: #BE5248; }
+    .sev.warn { background: #FBF1DF; color: #A9701F; }
+    .sev.ok { background: #EAF4EC; color: #2F4F3B; }
+    .state-card { border: 1px solid var(--line, #E2DACF); border-radius: 12px; padding: 14px 16px; margin: 0 0 12px; }
+    .state-card h3 { font-family: inherit; font-size: .95rem; margin: 0 0 4px; }
+    .state-card p { margin: 0; font-size: .86rem; color: var(--muted, #5C6B62); }
+    .state-card.g { border-left: 4px solid #2F4F3B; background: #F4F9F5; }
+    .state-card.y { border-left: 4px solid #C78933; background: #FDF9F1; }
+    .state-card.r { border-left: 4px solid #BE5248; background: #FCF5F4; }
+    .state-card.i { border-left: 4px solid #A9701F; background: #FFF7E8; }
+    .scan-link { display: inline-block; margin-top: 8px; font-weight: 700; color: var(--deep-sage, #2F4F3B); }
+    .cmp-note { background: var(--cream-2, #F3EFE8); border: 1px solid var(--line, #E2DACF);
+      border-radius: 12px; padding: 12px 16px; font-size: .88rem; color: var(--muted, #5C6B62); }
+    .btn-ghost { border: 1px solid var(--deep-sage, #2F4F3B); background: transparent;
+      color: var(--deep-sage, #2F4F3B); border-radius: 12px; padding: 10px 18px; font-weight: 700;
+      cursor: pointer; font-family: inherit; font-size: .9rem; }
+    @media print {
+      .cmp-controls, .gate-foot, #print-btn, .scan-link { display: none !important; }
+      #fridge-rows tr td { font-size: 10pt; }
+    }
+  </style>
+</head>
+<body data-pagefind="none">
+  <main class="gate-wrap">
+    <!-- GATE SHELL: contains zero paid content (verified by api/_tests/gate.test.mjs) -->
+    <section id="gate-shell" class="gate-card" aria-labelledby="gate-title">
+      <p class="gate-eyebrow">Rooted Vitality Co. · Buyer-only</p>
+      <h1 id="gate-title">Clean-Label Pantry Swap Bible — Web Companion</h1>
+      <p class="gate-sub">You already own the PDF. Unlock the interactive companion — swap matrix,
+        additive decoder, region &amp; unit filters, and the label-scanner bridge.</p>
+
+      <form id="redeem-form" class="gate-form" autocomplete="off">
+        <label for="license-key" class="visually-hidden" style="position:absolute;left:-9999px">License key from your Gumroad receipt</label>
+        <input id="license-key" name="license_key" type="text" inputmode="text" spellcheck="false"
+               placeholder="License key from your Gumroad receipt" required
+               minlength="8" maxlength="128" pattern="[A-Za-z0-9_-]+">
+        <button id="unlock-btn" type="submit">Unlock companion</button>
+      </form>
+      <p id="gate-status" class="gate-status" role="status" aria-live="polite"></p>
+      <p class="gate-hint">Your key is in the Gumroad receipt / license email for the
+        $12 Clean-Label Pantry Swap Bible. One step — no password, no account.</p>
+
+      <p class="gate-support"><b>Key not working or lost?</b> Email
+        <a href="mailto:support@rootedvitality.store?subject=Swap%20Bible%20companion%20access">support@rootedvitality.store</a>
+        with your Gumroad receipt number and we will re-send your access. Keep your PDF —
+        the companion pairs with it; it does not replace it.</p>
+
+      <div class="disclaimer" id="shell-disclaimer">Medical disclaimer: Rooted Vitality Co. provides
+        educational information about nutrition and wellness. We are not a medical practice, and
+        nothing here is a diagnosis, treatment, or substitute for advice from your physician.
+        Consult a qualified healthcare provider before changing your diet, starting supplements,
+        or if you have a health condition.</div>
+
+      <div class="gate-foot">
+        <span>Educational &amp; Gut-Wellness Nutrition Guidance</span>
+        <span>v1.0.1 · registry v1.0.0</span>
+      </div>
+    </section>
+
+    <!-- POST-UNLOCK COMPANION (rendered by app.js from the gated JSON bundle) -->
+    <section id="companion" aria-live="polite">
+      <div class="cmp-controls">
+        <div class="cmp-group" role="radiogroup" aria-label="Region naming">
+          <span class="lbl">Region</span>
+          <button class="chip" type="button" role="radio" data-region="US" aria-checked="false">US</button>
+          <button class="chip" type="button" role="radio" data-region="GB" aria-checked="false">UK-EU</button>
+          <button class="chip" type="button" role="radio" data-region="IN" aria-checked="false">IN-CODEX</button>
+          <button class="chip" type="button" role="radio" data-region="GLOBAL" aria-checked="true">Global</button>
+        </div>
+        <div class="cmp-group" role="group" aria-label="Units">
+          <span class="lbl">Units</span>
+          <button class="chip" type="button" data-units="metric" aria-pressed="false">g / ml</button>
+          <button class="chip" type="button" data-units="imperial" aria-pressed="false">oz / cup</button>
+          <button class="chip" type="button" data-units="both" aria-pressed="true">Both</button>
+        </div>
+        <button id="print-btn" class="btn-ghost" type="button" style="margin-left:auto">Print fridge sheet</button>
+      </div>
+      <p id="cmp-status" class="cmp-note" role="status" aria-live="polite"></p>
+      <div id="cmp-body"></div>
+    </section>
+  </main>
+  <script src="app.js" defer></script>
+</body>
+</html>
