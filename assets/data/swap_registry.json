@@ -1,0 +1,221 @@
+{
+  "meta": {
+    "name": "Rooted Vitality Co. — Functional Food Swap Registry",
+    "version": "1.0.0",
+    "created": "2026-12-24",
+    "ssot": "MASTER_SOT_Pricing_And_Decisions_2026-12-23 v1.1, sections 5 & 6",
+    "pipeline": "Phase 1 deliverable — ACTIVE_DISCUSSIONS_PDF_And_Site_Audit_2026-12-23",
+    "notes": "Global USD project. Non-medical educational guidance only. Regional names describe typical shelf availability; always read the actual label."
+  },
+  "scoring": {
+    "formula": "Score = 100 - min(100, sum(w_i * m_i))",
+    "weights": { "bad": 30, "warn": 12, "ok": 0 },
+    "multipliers": { "truncated_text": 1.5, "unverified_alias": 1.2 },
+    "confidence_check": {
+      "rule": "coverage = matched_terms / detected_terms; force state 'Incomplete / Manual Check Required' when coverage < 0.6 OR ingredient text is truncated OR OCR confidence is low",
+      "never_false_green": true
+    }
+  },
+  "additive_aliases": [
+    { "e": "E211", "ins": "INS 211", "us_name": "Sodium benzoate", "canonical": "ADD_SODIUM_BENZOATE", "sev": "warn", "note": "Preservative; common in acidic drinks." },
+    { "e": "E202", "ins": "INS 202", "us_name": "Potassium sorbate", "canonical": "ADD_POTASSIUM_SORBATE", "sev": "warn", "note": "Preservative in dairy and baked goods." },
+    { "e": "E220", "ins": "INS 220", "us_name": "Sulfur dioxide", "canonical": "ADD_SULFUR_DIOXIDE", "sev": "warn", "note": "Sulfite preservative; dried fruit, wine." },
+    { "e": "E250", "ins": "INS 250", "us_name": "Sodium nitrite", "canonical": "ADD_SODIUM_NITRITE", "sev": "bad", "note": "Cured-meat preservative." },
+    { "e": "E251", "ins": "INS 251", "us_name": "Sodium nitrate", "canonical": "ADD_SODIUM_NITRATE", "sev": "bad", "note": "Cured-meat preservative." },
+    { "e": "E320", "ins": "INS 320", "us_name": "BHA (butylated hydroxyanisole)", "canonical": "ADD_BHA", "sev": "bad", "note": "Synthetic antioxidant." },
+    { "e": "E321", "ins": "INS 321", "us_name": "BHT (butylated hydroxytoluene)", "canonical": "ADD_BHT", "sev": "bad", "note": "Synthetic antioxidant." },
+    { "e": "E621", "ins": "INS 621", "us_name": "Monosodium glutamate (MSG)", "canonical": "ADD_MONOSODIUM_GLUTAMATE", "sev": "warn", "note": "Flavor enhancer; often in savory snacks." },
+    { "e": "E102", "ins": "INS 102", "us_name": "Tartrazine", "canonical": "ADD_TARTRAZINE", "sev": "bad", "note": "Yellow azo dye." },
+    { "e": "E110", "ins": "INS 110", "us_name": "Sunset yellow FCF", "canonical": "ADD_SUNSET_YELLOW", "sev": "bad", "note": "Orange azo dye." },
+    { "e": "E129", "ins": "INS 129", "us_name": "Allura red AC", "canonical": "ADD_ALLURA_RED", "sev": "bad", "note": "Red azo dye." },
+    { "e": "E171", "ins": "INS 171", "us_name": "Titanium dioxide", "canonical": "ADD_TITANIUM_DIOXIDE", "sev": "bad", "note": "Whitening agent." },
+    { "e": "E951", "ins": "INS 951", "us_name": "Aspartame", "canonical": "ADD_ASPARTAME", "sev": "warn", "note": "High-intensity sweetener." },
+    { "e": "E954", "ins": "INS 954", "us_name": "Saccharin", "canonical": "ADD_SACCHARIN", "sev": "warn", "note": "High-intensity sweetener." },
+    { "e": "E952", "ins": "INS 952", "us_name": "Cyclamic acid / sodium cyclamate", "canonical": "ADD_CYCLAMATE", "sev": "warn", "note": "High-intensity sweetener." },
+    { "e": "E338", "ins": "INS 338", "us_name": "Phosphoric acid", "canonical": "ADD_PHOSPHORIC_ACID", "sev": "warn", "note": "Acidity regulator; colas." },
+    { "e": "E330", "ins": "INS 330", "us_name": "Citric acid", "canonical": "ADD_CITRIC_ACID", "sev": "ok", "note": "Common acidulant; generally benign." },
+    { "e": "E412", "ins": "INS 412", "us_name": "Guar gum", "canonical": "ADD_GUAR_GUM", "sev": "ok", "note": "Fiber-based thickener." }
+  ],
+  "swaps": [
+    {
+      "id": "SWAP-P01",
+      "role": "Easy-Digest Protein Base",
+      "category": "dairy",
+      "instead_of": { "US": "Sweetened fruit-on-the-bottom Greek yogurt", "GB": "Sweetened Greek-style yoghurt pot", "IN": "Flavored yogurt cups (sugar-loaded)", "GLOBAL": "Sweetened yogurt" },
+      "prefer": { "US": "Plain 2% Greek yogurt", "GB": "Plain Greek-style yoghurt", "IN": "Plain hung curd / unsweetened Greek yogurt", "GLOBAL": "Unsweetened thick yogurt" },
+      "serving": { "metric": "170 g", "imperial": "6 oz" },
+      "why": "Same protein base without the 12–18 g of added sugar per pot.",
+      "confidence": "high"
+    },
+    {
+      "id": "SWAP-P02",
+      "role": "Steady-Carb Breakfast Base",
+      "category": "grains",
+      "instead_of": { "US": "Sugary breakfast cereal", "GB": "Sugary cereal / granola clusters", "IN": "Sweetened muesli or corn flakes with sugar", "GLOBAL": "Sugar-coated cereal" },
+      "prefer": { "US": "Old-fashioned rolled oats", "GB": "Porridge oats", "IN": "Plain rolled oats (masala oats only if no added sugar)", "GLOBAL": "Rolled oats" },
+      "serving": { "metric": "40 g dry", "imperial": "1.4 oz dry" },
+      "why": "Fiber-forward base that holds you to lunch; sweeten with fruit, not the box.",
+      "confidence": "high"
+    },
+    {
+      "id": "SWAP-P03",
+      "role": "Steady-Carb Lunch Base",
+      "category": "grains",
+      "instead_of": { "US": "White sandwich bread", "GB": "White sliced bread", "IN": "White bread / maida pav", "GLOBAL": "Refined white bread" },
+      "prefer": { "US": "100% whole-wheat bread", "GB": "Wholemeal bread", "IN": "100% whole-wheat or multigrain bread (check atta %)", "GLOBAL": "Whole-grain bread" },
+      "serving": { "metric": "2 slices (56 g)", "imperial": "2 slices (2 oz)" },
+      "why": "Doubles typical fiber per slice; look for 'whole flour' first on the label.",
+      "confidence": "high"
+    },
+    {
+      "id": "SWAP-P04",
+      "role": "Fiber Pasta Base",
+      "category": "grains",
+      "instead_of": { "US": "Refined white pasta", "GB": "White pasta", "IN": "Maida-based pasta", "GLOBAL": "Refined pasta" },
+      "serving": { "metric": "80 g dry", "imperial": "2.8 oz dry" },
+      "prefer": { "US": "Red-lentil or chickpea pasta", "GB": "Lentil / chickpea pasta", "IN": "Whole-wheat (atta) pasta", "GLOBAL": "Legume or whole-grain pasta" },
+      "why": "More fiber and protein per bowl keeps the same plate structure.",
+      "confidence": "high"
+    },
+    {
+      "id": "SWAP-P05",
+      "role": "Lean Desk Protein",
+      "category": "protein",
+      "instead_of": { "US": "Packaged deli slices (sodium-heavy)", "GB": "Packaged sandwich ham", "IN": "Processed meat slices / ready meat snacks", "GLOBAL": "Processed deli meat" },
+      "prefer": { "US": "Roasted chicken breast or tinned tuna in water", "GB": "Roasted chicken breast or tinned tuna", "IN": "Home-cooked chicken or tinned fish", "GLOBAL": "Fresh or tinned lean protein" },
+      "serving": { "metric": "100 g", "imperial": "3.5 oz" },
+      "why": "Same grab-and-go protein with a shorter ingredient list and less sodium.",
+      "confidence": "high"
+    },
+    {
+      "id": "SWAP-P06",
+      "role": "Clean-Label Spread",
+      "category": "fats",
+      "instead_of": { "US": "Peanut butter with sugar and palm oil", "GB": "Peanut butter with added sugar", "IN": "Peanut butter with sugar & vegetable oil", "GLOBAL": "Sweetened nut butter" },
+      "prefer": { "US": "100% peanuts peanut butter", "GB": "100% peanut butter", "IN": "Single-ingredient peanut butter (moongphali only)", "GLOBAL": "Nuts-only nut butter" },
+      "serving": { "metric": "32 g (2 tbsp)", "imperial": "1.1 oz (2 tbsp)" },
+      "why": "One-ingredient label; the sweetener is what you were adding yourself.",
+      "confidence": "high"
+    },
+    {
+      "id": "SWAP-P07",
+      "role": "Hydration Base",
+      "category": "drinks",
+      "instead_of": { "US": "Cola / sugary soda", "GB": "Fizzy pop / cola", "IN": "Sweetened soft drink / packaged juice", "GLOBAL": "Sugar-sweetened soda" },
+      "prefer": { "US": "Seltzer with a squeeze of lemon", "GB": "Sparkling water with lemon", "IN": "Nimbu soda (plain soda + lemon, no sugar)", "GLOBAL": "Carbonated water with citrus" },
+      "serving": { "metric": "330 ml", "imperial": "11.1 fl oz" },
+      "why": "Keeps the fizz, drops 25–35 g of added sugar per can.",
+      "confidence": "high"
+    },
+    {
+      "id": "SWAP-P08",
+      "role": "Natural Sweet Finish",
+      "category": "sweeteners",
+      "instead_of": { "US": "Pancake syrup / honey load in oatmeal", "GB": "Golden syrup on porridge", "IN": "Sugar or honey stirred into every bowl", "GLOBAL": "Added syrup or sugar at breakfast" },
+      "prefer": { "US": "Mashed ripe banana or chopped dates", "GB": "Mashed banana or sultanas", "IN": "Mashed banana or chopped dates (khajur)", "GLOBAL": "Ripe mashed banana" },
+      "serving": { "metric": "1 medium banana (120 g)", "imperial": "1 medium banana (4.2 oz)" },
+      "why": "Sweetness plus fiber and potassium instead of naked sugar.",
+      "confidence": "medium"
+    },
+    {
+      "id": "SWAP-P09",
+      "role": "Crunchy Snack Base",
+      "category": "snacks",
+      "instead_of": { "US": "Potato chips", "GB": "Crisps", "IN": "Fried namkeen / potato chips", "GLOBAL": "Fried potato chips" },
+      "prefer": { "US": "Air-popped popcorn (light seasoning)", "GB": "Plain popcorn", "IN": "Roasted chana or roasted makhana", "GLOBAL": "Roasted chickpeas" },
+      "serving": { "metric": "28 g", "imperial": "1 oz" },
+      "why": "Same crunch trigger; less oil, more fiber, shorter label.",
+      "confidence": "high"
+    },
+    {
+      "id": "SWAP-P10",
+      "role": "Cooking Fat Base",
+      "category": "fats",
+      "instead_of": { "US": "Vegetable shortening / butter for daily cooking", "GB": "Margarine or butter for daily cooking", "IN": "Repeatedly heated refined oils / vanaspati", "GLOBAL": "Refined seed oils for high-heat cooking" },
+      "prefer": { "US": "Extra-virgin olive oil (medium heat)", "GB": "Olive oil or rapeseed oil", "IN": "Mustard oil or groundnut oil (single batch use)", "GLOBAL": "Olive oil" },
+      "serving": { "metric": "15 ml (1 tbsp)", "imperial": "0.5 fl oz (1 tbsp)" },
+      "why": "One measured pour per pan; stop reusing oil.",
+      "confidence": "medium"
+    },
+    {
+      "id": "SWAP-P11",
+      "role": "Breakfast Protein Base",
+      "category": "protein",
+      "instead_of": { "US": "Sugary cereal with milk", "GB": "Toast with jam as the whole breakfast", "IN": "Sweet biscuits / poha with sugar", "GLOBAL": "Carb-only breakfast" },
+      "prefer": { "US": "Scrambled or boiled eggs", "GB": "Scrambled or boiled eggs", "IN": "Boiled eggs or anda bhurji", "GLOBAL": "Eggs (or paneer for vegetarians)" },
+      "serving": { "metric": "2 large eggs (~100 g)", "imperial": "2 large eggs (~3.5 oz)" },
+      "why": "Protein at breakfast blunts the mid-morning crash the 4 PM guide talks about.",
+      "confidence": "high"
+    },
+    {
+      "id": "SWAP-P12",
+      "role": "Legume Protein Base",
+      "category": "protein",
+      "instead_of": { "US": "Breaded frozen veggie nuggets", "GB": "Processed veggie burgers", "IN": "Ready masoor/moong mixes with heavy seasoning", "GLOBAL": "Processed plant-based nuggets" },
+      "prefer": { "US": "No-salt-added canned lentils", "GB": "Tinned lentils (rinse first)", "IN": "Home-cooked dal (moong or masoor)", "GLOBAL": "Cooked lentils" },
+      "serving": { "metric": "150 g cooked", "imperial": "5.3 oz cooked" },
+      "why": "Whole legume, one ingredient, same 20-minute slot in the week.",
+      "confidence": "high"
+    },
+    {
+      "id": "SWAP-P13",
+      "role": "Sauce Base",
+      "category": "condiments",
+      "instead_of": { "US": "Ketchup with added sugar", "GB": "Tomato ketchup (sugared)", "IN": "Ketchup / sweet chili sauce", "GLOBAL": "Sweetened tomato sauce" },
+      "prefer": { "US": "No-added-sugar tomato paste with herbs", "GB": "No-added-sugar tomato puree", "IN": "Fresh tomato-onion masala base", "GLOBAL": "Plain tomato passata" },
+      "serving": { "metric": "15 ml (1 tbsp)", "imperial": "0.5 fl oz (1 tbsp)" },
+      "why": "A tablespoon of ketchup carries ~4 g sugar; the base carries none.",
+      "confidence": "high"
+    },
+    {
+      "id": "SWAP-P14",
+      "role": "Creamy Texture Base",
+      "category": "dairy",
+      "instead_of": { "US": "Sour cream or heavy cream in bowls", "GB": "Double cream in sauces", "IN": "Fresh cream from a tin on everything", "GLOBAL": "Heavy cream as default" },
+      "prefer": { "US": "Plain Greek yogurt", "GB": "Plain natural yogurt", "IN": "Thick curd / hung curd", "GLOBAL": "Unsweetened yogurt" },
+      "serving": { "metric": "60 g", "imperial": "2.1 oz" },
+      "why": "Same cool, creamy finish with less saturated fat per spoon.",
+      "confidence": "high"
+    },
+    {
+      "id": "SWAP-P15",
+      "role": "Baking Flour Base",
+      "category": "grains",
+      "instead_of": { "US": "All-purpose (refined) flour", "GB": "Plain white flour", "IN": "Maida", "GLOBAL": "Refined white flour" },
+      "prefer": { "US": "100% whole-wheat flour", "GB": "Wholemeal flour", "IN": "Whole-wheat atta", "GLOBAL": "Whole-grain flour" },
+      "serving": { "metric": "30 g (¼ cup)", "imperial": "1 oz (¼ cup)" },
+      "why": "Drop-in swap for rotis, pancakes and muffins; more fiber per serve.",
+      "confidence": "high"
+    },
+    {
+      "id": "SWAP-P16",
+      "role": "Afternoon Lift Base",
+      "category": "drinks",
+      "instead_of": { "US": "Energy drink", "GB": "Energy drink can", "IN": "Packaged energy drink / strong sweet chai back-to-back", "GLOBAL": "Canned energy drink" },
+      "prefer": { "US": "Black coffee or unsweetened green tea", "GB": "Black tea (no sugar) or green tea", "IN": "Kadha-free plain chai without sugar / green tea", "GLOBAL": "Unsweetened tea or coffee" },
+      "serving": { "metric": "240 ml", "imperial": "8 fl oz" },
+      "why": "Same lift without the 25–50 g sugar spike that lands you at 4 PM anyway.",
+      "confidence": "medium"
+    },
+    {
+      "id": "SWAP-P17",
+      "role": "Sweet Tooth Rescue",
+      "category": "sweeteners",
+      "instead_of": { "US": "Candy or chocolate bar", "GB": "Sweets / chocolate bar", "IN": "Mithai / chocolate bar", "GLOBAL": "Bagged candy" },
+      "prefer": { "US": "Frozen grapes or 70%+ dark chocolate square", "GB": "Frozen grapes or dark chocolate (70%+)", "IN": "Frozen grapes or a piece of dark chocolate", "GLOBAL": "Fresh fruit or 70%+ dark chocolate" },
+      "serving": { "metric": "100 g grapes or 20 g dark chocolate", "imperial": "3.5 oz grapes or 0.7 oz chocolate" },
+      "why": "Scratches the itch with fiber (fruit) or a two-square portion.",
+      "confidence": "medium"
+    },
+    {
+      "id": "SWAP-P18",
+      "role": "Quick-Dinner Base",
+      "category": "snacks",
+      "instead_of": { "US": "Instant ramen packet", "GB": "Pot noodle / instant noodles", "IN": "2-minute masala noodles", "GLOBAL": "Instant noodle packet" },
+      "prefer": { "US": "Whole-grain noodles + frozen veg + egg", "GB": "Wholemeal noodles + veg + egg", "IN": "Atta or millet noodles + veg + egg", "GLOBAL": "Whole-grain noodles with vegetables" },
+      "serving": { "metric": "90 g dry noodles + 100 g veg", "imperial": "3.2 oz dry noodles + 3.5 oz veg" },
+      "why": "Same 10-minute dinner; the seasoning sachet is where the sodium hides.",
+      "confidence": "medium"
+    }
+  ]
+}
