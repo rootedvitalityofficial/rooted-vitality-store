@@ -213,7 +213,25 @@
           : sageFlagsHTML(r.found))+'</ul>'+
         '<p class="muted" style="font-size:.8rem;margin-top:14px">Educational heuristic only — not medical advice. Results depend on the label you pasted.</p>'+
         '<div class="tool-actions"><button class="btn btn-gold btn-sm" id="sage-save">Save my scan</button>'+
-        '<button class="btn btn-ghost btn-sm" id="sage-share">Share result</button></div>';
+        '<button class="btn btn-ghost btn-sm" id="sage-share">Share result</button></div>'+
+        '<div class="report-wrap"><button type="button" class="report-link" id="sage-report">Report Wrong Ingredient</button>'+
+        '<div class="report-box" id="report-box" hidden>'+
+          '<div id="report-fields">'+
+            '<label class="field-label" for="report-reason">What is wrong?</label>'+
+            '<select id="report-reason">'+
+              '<option value="wrong-flag-ok">Flagged here, but it should be fine</option>'+
+              '<option value="missing-flag">Missed — this ingredient should be flagged</option>'+
+              '<option value="wrong-name">Ingredient name looks wrong (OCR misread?)</option>'+
+              '<option value="other">Something else</option>'+
+            '</select>'+
+            '<label class="field-label" for="report-note">Note (optional)</label>'+
+            '<input type="text" id="report-note" maxlength="140" placeholder="e.g. the correct ingredient name" />'+
+          '</div>'+
+          '<div class="tool-actions" id="report-actions">'+
+            '<button class="btn btn-primary btn-sm" id="report-save">Save report</button>'+
+            '<button class="btn btn-ghost btn-sm" id="report-cancel">Cancel</button></div>'+
+          '<div id="report-done" hidden></div>'+
+        '</div></div>';
       document.getElementById("sage-save").addEventListener("click",()=>{
         saveLocal("sage_scan",{score:r.score,verdict:r.verdict,found:r.found.map(f=>f.name)});
         toast("Scan saved on this device");
@@ -222,6 +240,54 @@
         const txt = SITE_CONFIG.brandName+" Ingredient Scan → "+r.verdict+" ("+r.score+"/100). Check your labels at "+SITE_CONFIG.domain;
         shareCard("Ingredient Label Scan", txt);
       });
+      const rBtn=document.getElementById("sage-report"), rBox=document.getElementById("report-box");
+      if(rBtn && rBox){
+        rBtn.addEventListener("click",()=>{
+          rBox.hidden=!rBox.hidden;
+          const done=document.getElementById("report-done");
+          if(done){ done.hidden=true; done.innerHTML=""; }
+          const fld=document.getElementById("report-fields"), act=document.getElementById("report-actions");
+          if(fld) fld.hidden=false;
+          if(act) act.hidden=false;
+        });
+        const rCancel=document.getElementById("report-cancel");
+        if(rCancel) rCancel.addEventListener("click",()=>{ rBox.hidden=true; });
+        const rSave=document.getElementById("report-save");
+        if(rSave) rSave.addEventListener("click",()=>{
+          const sel=document.getElementById("report-reason");
+          const noteEl=document.getElementById("report-note");
+          const reason=(sel&&sel.value)||"other";
+          const note=((noteEl&&noteEl.value)||"").trim().slice(0,140);
+          const rec={ts:new Date().toISOString(),mode:(opts&&opts.mode)||"paste",
+                     verdict:r.verdict,score:r.score,reason:reason,note:note,
+                     snippet:(box.value||"").trim().replace(/\s+/g," ").slice(0,200),
+                     flags:r.found.map(f=>f.name).slice(0,12)};
+          let list=[];
+          try{ list=JSON.parse(localStorage.getItem("rv_ing_reports")||"[]"); if(!Array.isArray(list)) list=[]; }catch(e){ list=[]; }
+          list.unshift(rec); list=list.slice(0,20);
+          try{ localStorage.setItem("rv_ing_reports",JSON.stringify(list)); }catch(e){}
+          const labels={"wrong-flag-ok":"Flagged here, but should be fine","missing-flag":"Missed — should be flagged","wrong-name":"Ingredient name wrong / OCR misread","other":"Other"};
+          const txt="[Rooted Vitality — Ingredient Report]\nSaved: "+rec.ts+"\nMode: "+rec.mode+
+                    "\nVerdict: "+rec.verdict+" ("+rec.score+"/100)\nIssue: "+(labels[reason]||reason)+
+                    "\nNote: "+(rec.note||"—")+"\nFlags: "+(rec.flags.join(", ")||"none")+"\nText: "+rec.snippet;
+          const fld=document.getElementById("report-fields"), act=document.getElementById("report-actions"), done=document.getElementById("report-done");
+          if(fld) fld.hidden=true;
+          if(act) act.hidden=true;
+          if(done){
+            done.hidden=false;
+            done.innerHTML='<p class="scan-note" style="margin:6px 0">Saved on this device only — nothing was sent. Copy it or email it whenever you like:</p>'+
+              '<div class="tool-actions"><button type="button" class="btn btn-ghost btn-sm" id="report-copy">Copy report</button>'+
+              '<a class="btn btn-ghost btn-sm" href="mailto:hello@rootedvitality.store?subject='+encodeURIComponent("Ingredient report — rootedvitality.store")+'&body='+encodeURIComponent(txt)+'">Email report</a></div>';
+            const cp=document.getElementById("report-copy");
+            if(cp) cp.addEventListener("click",()=>{
+              if(navigator.clipboard && navigator.clipboard.writeText){
+                navigator.clipboard.writeText(txt).then(()=>toast("Report copied — paste it into an email or note")).catch(()=>toast("Copy blocked by browser"));
+              } else { toast("Copy not available in this browser"); }
+            });
+          }
+          toast("Report saved on this device");
+        });
+      }
       if(window.RV && window.RV.showLead){ const sl=document.getElementById("sage-lead"); if(sl) window.RV.showLead(sl); }
     }
 

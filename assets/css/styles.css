@@ -503,3 +503,25 @@ p a[href*="tatrck"]:hover{color:var(--ochre-dark);text-decoration-color:var(--oc
 .pickbox .btn{display:inline-block}
 .pickbox .pick-note{font-size:.76rem;line-height:1.5;color:var(--muted);margin:12px 0 0;max-width:none}
 @media(max-width:640px){.pickbox{padding:18px 16px}}
+
+/* ── SSOT §6: OCR shooting tip (Flash Off / Tilt) ── */
+.ocr-tip{background:#EAF4EC;border:1px solid #CBE0D0;border-radius:var(--radius-sm);padding:8px 12px;font-size:.85rem;line-height:1.5;color:var(--deep-sage);margin:8px 0}
+.ocr-tip b{color:var(--ink)}
+
+/* ── SSOT §6: Report Wrong Ingredient (local-first feedback) ── */
+.report-wrap{margin-top:12px}
+.report-link{background:none;border:none;padding:0;font-size:.8rem;color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;font-family:inherit}
+.report-link:hover{color:var(--terracotta)}
+.report-box{border:1px dashed var(--line);border-radius:var(--radius-sm);padding:12px 14px;margin-top:8px;background:#fff}
+.report-box .field-label{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--deep-sage);margin:8px 0 4px}
+.report-box select,.report-box input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:.9rem;font-family:inherit;background:#fff;color:var(--ink)}
+
+/* ── Section 4.3 (GEO): citation-ready summary tables ── */
+.summary-box{border:1px solid var(--line);border-left:4px solid var(--deep-sage);border-radius:var(--radius-sm);background:#fff;padding:18px 20px;margin:26px 0;box-shadow:0 10px 26px rgba(47,79,59,.05)}
+.summary-box .summary-label{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--deep-sage);margin:0 0 10px}
+.summary-box table{width:100%;border-collapse:collapse;font-size:.93rem}
+.summary-box th{background:var(--soft-sage);color:var(--deep-sage);text-align:left;padding:9px 12px;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--line)}
+.summary-box td{padding:9px 12px;border:1px solid var(--line);vertical-align:top;color:var(--ink);line-height:1.55}
+.summary-box tr:nth-child(even) td{background:#F7FAF6}
+.summary-box td:first-child{font-weight:600;width:36%}
+@media(max-width:640px){.summary-box{padding:14px 12px}.summary-box table{font-size:.87rem}.summary-box td:first-child{width:40%}}
