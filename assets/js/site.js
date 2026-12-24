@@ -13,13 +13,7 @@ const SITE_CONFIG = {
   // claims are hardcoded. Leave blank to fall back to /gut-reset/.
   checkout: {
     freebie:     "https://rootedvital.gumroad.com/l/3-day-meal-map", // $0 Free 3-Day Meal Map — Gumroad $0 checkout (captures buyer email = the customer data we need)
-    mealMap14:  "https://rootedvital.gumroad.com/l/14-day-meal-map", // $12 14-Day Meal Map — live Gumroad product
-    // Separate India market slot — INR / UPI / local processor.
-    india: {
-      enabled: true, // UPI (India) enabled on the Gumroad product
-      mealMap14: "https://rootedvital.gumroad.com/l/14-day-meal-map",
-      note: "Pay via UPI in India — same 14-Day Meal Map, local payment through Gumroad. Questions? Email hello@rootedvitality.store."
-    }
+    mealMap14:  "https://rootedvital.gumroad.com/l/14-day-meal-map" // $12 14-Day Meal Map — live Gumroad product (global USD only; MoR handles local currency)
   },
   // ---- Affiliate links (FTC: disclosed on /essentials) ----
   affiliate: {
@@ -38,24 +32,15 @@ function getMarket(){
   try { return localStorage.getItem("rv_market") || "global"; } catch(e){ return "global"; }
 }
 function cfgCheckout(key, market){
-  market = market || getMarket();
+  // Global USD only — single checkout slot per product (SSOT 2026-12-23).
   var c = SITE_CONFIG.checkout;
-  if(market === "india"){
-    var i = c.india || {};
-    var u = i[key];
-    if(i.enabled && u && u.trim()) return u;
-    return "/gut-reset/";
-  }
   var url = c[key];
   return (url && url.trim()) ? url : "/gut-reset/";
 }
 function applyCheckout(){
-  var market = getMarket();
   document.querySelectorAll("[data-checkout]").forEach(function(a){
-    a.href = cfgCheckout(a.dataset.checkout, market);
+    a.href = cfgCheckout(a.dataset.checkout);
   });
-  var note = document.querySelector("[data-india-note]");
-  if(note){ note.hidden = (market !== "india"); }
 }
 function toast(msg){
   let t = document.getElementById("rv-toast");
