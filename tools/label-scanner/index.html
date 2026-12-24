@@ -73,6 +73,7 @@
             <div class="scan-modes" role="tablist">
               <button type="button" class="scan-mode is-active" data-mode="paste">Paste label</button>
               <button type="button" class="scan-mode" data-mode="camera">Scan barcode</button>
+              <button type="button" class="scan-mode" data-mode="ocr">Photo OCR</button>
             </div>
 
             <div id="paste-pane">
@@ -104,6 +105,26 @@
                     <button type="button" class="btn btn-gold btn-sm" id="bc-go">Look up</button>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <div id="ocr-pane" hidden>
+              <div class="cam-panel">
+                <label class="field-label" for="ocr-file">Photo of the ingredients box</label>
+                <input type="file" id="ocr-file" accept="image/*" capture="environment" />
+                <p class="scan-note">Take a photo right at the shelf (or upload one). Drag on the preview to crop to the ingredients box — contrast and grayscale enhancement run locally; the image never leaves your browser.</p>
+                <div id="ocr-stage" class="ocr-stage" hidden>
+                  <canvas id="ocr-canvas"></canvas>
+                  <p class="scan-note" id="ocr-hint">Drag on the photo to crop to the ingredients box.</p>
+                  <div class="tool-actions"><button type="button" class="btn btn-primary btn-sm" id="ocr-run">Crop &amp; read text</button></div>
+                </div>
+                <p class="scan-note" id="ocr-status" role="status"></p>
+                <div id="ocr-confirm" hidden>
+                  <label class="field-label" for="ocr-text">Confirm / Edit Scanned Text</label>
+                  <textarea id="ocr-text" rows="4" placeholder="Scanned ingredients appear here — fix any mistakes before analyzing."></textarea>
+                  <div class="tool-actions"><button type="button" class="btn btn-gold btn-sm" id="ocr-analyze">Analyze edited text</button></div>
+                </div>
+                <div id="ocr-result"></div>
               </div>
             </div>
 

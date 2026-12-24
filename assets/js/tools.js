@@ -102,35 +102,115 @@
     const out = document.getElementById("sage-result");
     const chips = document.querySelector(".sage-chips");
 
+    /* ---- swap_registry cache (Phase 2): localStorage → network, per SSOT §5/§6 ---- */
+    let REG = null;
+    const REG_DEFAULT_W = { bad: 30, warn: 12, ok: 0 }; // mirrors swap_registry.json scoring.weights
+    async function loadRegistry(){
+      try{
+        const raw = localStorage.getItem("rv_swap_registry");
+        if(raw){
+          const c = JSON.parse(raw);
+          if(c && c.data && c.data.swaps && (Date.now() - (c.t||0) < 7*24*3600*1000)){ REG = c.data; return REG; }
+        }
+      }catch(e){}
+      try{
+        const r = await fetch("/assets/data/swap_registry.json", {cache:"force-cache"});
+        if(!r.ok) throw new Error("registry http "+r.status);
+        const data = await r.json();
+        if(data && data.swaps) REG = data;
+        try{ localStorage.setItem("rv_swap_registry", JSON.stringify({t:Date.now(), data})); }catch(e){}
+      }catch(e){ /* keep REG null → default weights still mirror the registry */ }
+      return REG;
+    }
+    function regWeights(){
+      if(REG && REG.scoring && REG.scoring.weights) return REG.scoring.weights;
+      return REG_DEFAULT_W;
+    }
+    function regMult(key, fallback){
+      if(REG && REG.scoring && REG.scoring.multipliers && REG.scoring.multipliers[key]) return REG.scoring.multipliers[key];
+      return fallback;
+    }
+    /* alias index: "e211" / "ins 211" / "sodium benzoate" → ADD_* canonical + sev */
+    function aliasHits(text){
+      const out = [];
+      if(!REG || !REG.additive_aliases) return out;
+      const low = (text||"").toLowerCase();
+      REG.additive_aliases.forEach(a=>{
+        const keys = [a.e, a.ins, a.us_name].filter(Boolean).map(k=>String(k).toLowerCase());
+        if(keys.some(k=>low.includes(k))){
+          out.push({ name: a.us_name, sev: a.sev || "warn", note: a.note || ("Alias " + (a.e||a.ins||"") + " → " + a.canonical), canonical: a.canonical, src: "alias" });
+        }
+      });
+      return out;
+    }
+    /* completeness gate — never a false Green (SSOT §6 4-state rule) */
+    function completenessIssue(raw, mode, ocrConf){
+      const t = (raw||"").trim();
+      if(mode === "ocr"){
+        if(ocrConf != null && ocrConf < 70) return "OCR confidence " + Math.round(ocrConf) + "% is too low to verify the ingredient list.";
+        if(t.length < 40) return "OCR captured too little text to verify the full ingredient list.";
+      }
+      if(t.length < 15) return "Text is too short to verify — paste or scan the complete ingredient list.";
+      if(/(\.\.\.|…|,\s*)$/.test(t)) return "Ingredient text looks truncated — confirm the missing tail in the edit box.";
+      return null;
+    }
+    const STATE4 = {
+      green:     { cls:"ok",     verdict:"Green — Verified Clean" },
+      yellow:    { cls:"warn",   verdict:"Yellow — Flagged / Swap Suggested" },
+      red:       { cls:"bad",    verdict:"Red — Avoid / High-Flag" },
+      incomplete:{ cls:"manual", verdict:"Incomplete / Manual Check Required" }
+    };
     /* ---- shared scoring (reused for pasted labels AND scanned products) ---- */
-    function analyzeText(raw){
-      raw = (raw||"").toLowerCase();
+    /* Score = 100 - min(100, sum(w_i * m_i)) per SSOT, + mandatory confidence check */
+    function analyzeText(raw, mode, ocrConf){
+      mode = mode || "paste";
+      const text = (raw||"");
+      const low = text.toLowerCase();
       const found = [];
-      DB.forEach(([name,sev,note])=>{ if(raw.includes(name)) found.push({name,sev,note}); });
-      let score = 100;
-      found.forEach(f=>{ if(f.sev==="bad") score-=16; else if(f.sev==="warn") score-=7; });
-      score = Math.max(0, score);
-      let verdict, cls;
-      if(score>=80){ verdict="Looks Clean"; cls="ok"; }
-      else if(score>=50){ verdict="Mostly Clean — a few notes"; cls="warn"; }
-      else { verdict="Highly Processed — use caution"; cls="bad"; }
-      const order={bad:0,warn:1,ok:2};
+      DB.forEach(([name,sev,note])=>{ if(low.includes(name)) found.push({name,sev,note,src:"db"}); });
+      aliasHits(text).forEach(a=>{ if(!found.some(f=>f.canonical===a.canonical)) found.push(a); });
+      const W = regWeights();
+      let penalty = 0;
+      found.forEach(f=>{
+        const w = f.sev === "bad" ? (W.bad||30) : f.sev === "warn" ? (W.warn||12) : 0;
+        const m = f.src === "alias" ? regMult("unverified_alias", 1.2) : 1;
+        penalty += w * m;
+      });
+      const issue = completenessIssue(text, mode, ocrConf);
+      if(issue) penalty *= regMult("truncated_text", 1.5);
+      const score = Math.max(0, Math.round(100 - Math.min(100, penalty)));
+      let state;
+      if(issue) state = "incomplete";
+      else if(score >= 80) state = "green";
+      else if(score >= 50) state = "yellow";
+      else state = "red";
+      const order = {bad:0, warn:1, ok:2};
       found.sort((a,b)=>order[a.sev]-order[b.sev]);
-      return {score,verdict,cls,found};
+      return { score, verdict: STATE4[state].verdict, cls: STATE4[state].cls, state, incompleteReason: issue, found };
     }
     function sageFlagsHTML(found){
       if(!found.length) return '<li><span>No flagged ingredients matched our database.</span><span class="tag tag-ok">good</span></li>';
       return found.map(f=>'<li><span>'+escapeHtml(f.name)+'<br><span class="muted" style="font-size:.82rem">'+escapeHtml(f.note)+'</span></span><span class="tag tag-'+f.sev+'">'+(f.sev==="bad"?"avoid":f.sev==="warn"?"limit":"good")+'</span></li>').join("");
     }
-    function renderPaste(){
-      const r = analyzeText(box.value);
+    function renderPaste(opts){
+      opts = (opts && typeof opts === "object" && !opts.type) ? opts : {};
+      const r = analyzeText(box.value, opts.mode || "paste", opts.conf);
       if((box.value||"").trim().length < 4){ out.innerHTML = '<p class="muted">Paste an ingredient list to begin.</p>'; return; }
+      out.dataset.live = "1";
       out.className = "result "+r.cls;
+      const banner = r.state === "incomplete"
+        ? '<div class="state-banner" role="status">⚠ <b>Incomplete / Manual Check Required</b> — '+escapeHtml(r.incompleteReason||"The ingredient text could not be fully verified.")+' Nothing is marked Green until the full list is readable.</div>'
+        : '';
       out.innerHTML =
+        banner+
         '<div class="score-ring"><div class="score-num">'+r.score+'<span style="font-size:1rem;color:var(--muted)">/100</span></div>'+
-        '<div><strong style="font-family:var(--serif);font-size:1.3rem;color:var(--deep-sage)">'+r.verdict+'</strong>'+
-        '<p class="muted" style="margin:.2em 0 0">We scanned <b>'+(box.value.split(",").filter(Boolean).length||1)+'</b> items against our clean-label database.</p></div></div>'+
-        '<ul class="flag-list">'+sageFlagsHTML(r.found)+'</ul>'+
+        '<div><strong style="font-family:var(--serif);font-size:1.3rem;color:var(--deep-sage)">'+escapeHtml(r.verdict)+'</strong>'+
+        '<p class="muted" style="margin:.2em 0 0">'+(r.state === "incomplete"
+          ? 'Edit the text above until the full ingredient list is readable, then scan again.'
+          : 'We scanned <b>'+(box.value.split(",").filter(Boolean).length||1)+'</b> items against our clean-label database + swap registry aliases.')+'</p></div></div>'+
+        '<ul class="flag-list">'+(r.state==="incomplete"
+          ? '<li><span>Full verdict pending a readable ingredient list — edit the text above and scan again.</span><span class="tag tag-manual">manual check</span></li>'
+          : sageFlagsHTML(r.found))+'</ul>'+
         '<p class="muted" style="font-size:.8rem;margin-top:14px">Educational heuristic only — not medical advice. Results depend on the label you pasted.</p>'+
         '<div class="tool-actions"><button class="btn btn-gold btn-sm" id="sage-save">Save my scan</button>'+
         '<button class="btn btn-ghost btn-sm" id="sage-share">Share result</button></div>';
@@ -246,6 +326,17 @@
     function lookupBarcode(code){
       code=(code||"").replace(/[^0-9]/g,"");
       if(code.length<6){ toast("Enter a valid barcode number"); return; }
+      // cache-first: local product cache (rv_product_cache) before network
+      try{
+        const c = JSON.parse(localStorage.getItem("rv_product_cache") || "{}");
+        const hit = c[code];
+        if(hit && hit.p && (Date.now() - (hit.t||0) < 30*24*3600*1000)){
+          if(prodOut) prodOut.innerHTML = '<p class="muted">Loaded from your on-device cache…</p>';
+          renderProduct(hit.p);
+          setCamStatus("Camera off");
+          return;
+        }
+      }catch(e){}
       if(prodOut) prodOut.innerHTML='<p class="muted">Looking up real product data from Open Food Facts…</p>';
       setCamStatus("Looking up product…");
       fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json")
@@ -256,7 +347,15 @@
             if(prodOut) prodOut.innerHTML='<div class="result warn"><p>No Open Food Facts match for barcode <b>'+escapeHtml(code)+'</b>. You can still paste the ingredient list above.</p></div>';
             setCamStatus("Camera off"); return;
           }
-          renderProduct(normalizeProduct(p,code));
+          const norm = normalizeProduct(p,code);
+          renderProduct(norm);
+          try{
+            const c = JSON.parse(localStorage.getItem("rv_product_cache") || "{}");
+            c[code] = {p:norm, t:Date.now()};
+            const keys = Object.keys(c);
+            if(keys.length > 60) keys.slice(0, keys.length-60).forEach(k=>delete c[k]);
+            localStorage.setItem("rv_product_cache", JSON.stringify(c));
+          }catch(e){}
           setCamStatus("Camera off");
         })
         .catch(e=>{ if(prodOut) prodOut.innerHTML='<div class="result bad"><p>Could not reach Open Food Facts. Check your connection, or paste the ingredient list above.</p></div>'; setCamStatus("Camera off"); });
@@ -340,12 +439,171 @@
         document.querySelectorAll(".scan-mode").forEach(b=>b.classList.remove("is-active"));
         btn.classList.add("is-active");
         const mode=btn.dataset.mode;
-        const pp=document.getElementById("paste-pane"), cp=document.getElementById("cam-pane");
+        const pp=document.getElementById("paste-pane"), cp=document.getElementById("cam-pane"), op=document.getElementById("ocr-pane");
         if(pp) pp.hidden = mode!=="paste";
         if(cp) cp.hidden = mode!=="camera";
+        if(op) op.hidden = mode!=="ocr";
         if(mode!=="camera") stopCam();
       }));
-    }
+
+    /* ============ Camera Photo / Upload OCR (Phase 2) ============
+       crop to ingredients box → grayscale + contrast → Tesseract (open source, on-device)
+       → editable Confirm / Edit Scanned Text → 4-state analysis (never a false Green) */
+    (function initOCR(){
+      const file = document.getElementById("ocr-file");
+      const stage = document.getElementById("ocr-stage");
+      const canvas = document.getElementById("ocr-canvas");
+      const status = document.getElementById("ocr-status");
+      const confirmBox = document.getElementById("ocr-confirm");
+      const textarea = document.getElementById("ocr-text");
+      const runBtn = document.getElementById("ocr-run");
+      const analyzeBtn = document.getElementById("ocr-analyze");
+      if(!file || !canvas) return;
+      const ctx = canvas.getContext("2d");
+      let img = null, crop = null, drag = null, lastConf = null, ocrDone = false;
+
+      function setStatus(t){ if(status) status.textContent = t || ""; }
+      function fitCanvas(){
+        const maxW = Math.min(560, stage.clientWidth || 560);
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        crop = { x: Math.round(canvas.width*0.06), y: Math.round(canvas.height*0.06),
+                 w: Math.round(canvas.width*0.88), h: Math.round(canvas.height*0.88) };
+        draw();
+      }
+      function draw(){
+        if(!img) return;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        if(!crop) return;
+        ctx.save();
+        ctx.fillStyle = "rgba(20,30,24,0.45)";
+        ctx.fillRect(0,0,canvas.width,crop.y);
+        ctx.fillRect(0,crop.y+crop.h,canvas.width,canvas.height-crop.y-crop.h);
+        ctx.fillRect(0,crop.y,crop.x,crop.h);
+        ctx.fillRect(crop.x+crop.w,crop.y,canvas.width-crop.x-crop.w,crop.h);
+        ctx.strokeStyle = "#C78933"; ctx.lineWidth = 2;
+        ctx.strokeRect(crop.x,crop.y,crop.w,crop.h);
+        ctx.restore();
+      }
+      function pos(e){
+        const r = canvas.getBoundingClientRect();
+        const cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+        const cy = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+        return { x: Math.round(cx * canvas.width / r.width), y: Math.round(cy * canvas.height / r.height) };
+      }
+      canvas.addEventListener("mousedown", e=>{ if(!img) return; drag = {start: pos(e)}; });
+      canvas.addEventListener("mousemove", e=>{ if(!drag || !img) return; const p = pos(e);
+        crop = { x: Math.min(drag.start.x,p.x), y: Math.min(drag.start.y,p.y),
+                 w: Math.abs(p.x-drag.start.x), h: Math.abs(p.y-drag.start.y) }; draw(); });
+      canvas.addEventListener("mouseup", ()=>{ drag = null; });
+      canvas.addEventListener("touchstart", e=>{ if(!img) return; drag = {start: pos(e)}; }, {passive:true});
+      canvas.addEventListener("touchmove", e=>{ if(!drag || !img) return; const p = pos(e);
+        crop = { x: Math.min(drag.start.x,p.x), y: Math.min(drag.start.y,p.y),
+                 w: Math.abs(p.x-drag.start.x), h: Math.abs(p.y-drag.start.y) }; draw(); e.preventDefault(); }, {passive:false});
+      canvas.addEventListener("touchend", ()=>{ drag = null; });
+
+      file.addEventListener("change", ()=>{
+        const f = file.files && file.files[0];
+        if(!f) return;
+        ocrDone = false; lastConf = null;
+        if(confirmBox) confirmBox.hidden = true;
+        const url = URL.createObjectURL(f);
+        const im = new Image();
+        im.onload = ()=>{
+          img = im; URL.revokeObjectURL(url);
+          stage.hidden = false; fitCanvas();
+          setStatus("Photo loaded. Drag to crop to the ingredients box, then tap “Crop & read text”.");
+        };
+        im.onerror = ()=>{ setStatus("Could not read that image — try another photo."); };
+        im.src = url;
+      });
+
+      function preprocessCrop(){
+        const c = document.createElement("canvas");
+        const s = 2; // upscale small crops for OCR accuracy
+        c.width = Math.max(1, crop.w * s); c.height = Math.max(1, crop.h * s);
+        const cx = c.getContext("2d");
+        cx.drawImage(img, crop.x, crop.y, crop.w, crop.h, 0, 0, c.width, c.height);
+        // grayscale + contrast (SSOT §6 preprocessing)
+        const d = cx.getImageData(0,0,c.width,c.height);
+        const px = d.data;
+        for(let i=0;i<px.length;i+=4){
+          let g = 0.299*px[i] + 0.587*px[i+1] + 0.114*px[i+2];
+          g = (g - 128) * 1.6 + 128;               // contrast
+          g = g < 0 ? 0 : g > 255 ? 255 : g;        // clamp
+          px[i] = px[i+1] = px[i+2] = g;
+        }
+        cx.putImageData(d,0,0);
+        return c;
+      }
+      function loadTesseract(){
+        if(window.Tesseract) return Promise.resolve(true);
+        return new Promise(res=>{
+          const s = document.createElement("script");
+          s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+          s.onload = ()=>res(true);
+          s.onerror = ()=>res(false);
+          document.head.appendChild(s);
+        });
+      }
+      function extractIngredients(t){
+        t = (t||"").replace(/\r/g,"");
+        const m = t.match(/ingredients?\s*[:\-–]\s*([\s\S]+)/i);
+        let body = m ? m[1] : t;
+        const cut = body.search(/\b(?:nutrition(?:al)?\s*(?:information|facts|data)?|allergens?|allergy advice|per\s*100\s*g|serving size)\b/i);
+        if(cut > 20) body = body.slice(0, cut);
+        return { text: body.replace(/\s+/g," ").trim(), foundKeyword: !!m };
+      }
+      if(runBtn) runBtn.addEventListener("click", async ()=>{
+        if(!img || !crop || crop.w < 30 || crop.h < 30){ setStatus("Drag a crop around the ingredients box first."); return; }
+        setStatus("Loading OCR engine…");
+        const ok = await loadTesseract();
+        if(!ok){ setStatus("OCR engine unavailable (offline or blocked). Use Paste label instead."); toast("OCR unavailable — paste the text instead"); return; }
+        setStatus("Reading text… (0%)");
+        try{
+          const pre = preprocessCrop();
+          const res = await window.Tesseract.recognize(pre, "eng", {
+            logger: m=>{ if(m.status==="recognizing text") setStatus("Reading text… "+Math.round((m.progress||0)*100)+"%"); }
+          });
+          const conf = res && res.data ? res.data.confidence : 0;
+          const ex = extractIngredients(res && res.data ? res.data.text : "");
+          if(!ex.text){ setStatus("No readable text in that crop — retake with better light or paste the text."); return; }
+          lastConf = ex.foundKeyword ? conf : Math.min(conf, 59); // no "Ingredients:" anchor → cap confidence, forces review
+          if(textarea){ textarea.value = ex.text; }
+          if(confirmBox) confirmBox.hidden = false;
+          ocrDone = false;
+          setStatus("Scanned at "+Math.round(lastConf)+"% confidence. Confirm or edit the text below, then tap Analyze.");
+          if(confirmBox) confirmBox.scrollIntoView({behavior:"smooth", block:"center"});
+        }catch(e){
+          setStatus("OCR failed on this image — try another photo or paste the text.");
+        }
+      });
+      if(analyzeBtn) analyzeBtn.addEventListener("click", ()=>{
+        const val = (textarea && textarea.value || "").trim();
+        if(val.length < 4){ toast("Confirm or type the ingredient text first"); return; }
+        // edited text travels through the shared paste path with OCR confidence attached
+        if(box) box.value = val;
+        if(document.getElementById("ocr-result")){
+          // route result into the shared result area
+          const sharedOut = document.getElementById("sage-result");
+          if(sharedOut){
+            const pane = document.getElementById("paste-pane");
+            if(pane) pane.hidden = false;
+            document.querySelectorAll(".scan-mode").forEach(b=>b.classList.toggle("is-active", b.dataset.mode==="paste"));
+            const op = document.getElementById("ocr-pane"); if(op) op.hidden = true;
+          }
+        }
+        renderPaste({ mode: "ocr", conf: lastConf });
+        const outEl = document.getElementById("sage-result");
+        if(outEl) outEl.scrollIntoView({behavior:"smooth", block:"center"});
+      });
+    })();
+
+    // preload swap registry cache (fire-and-forget) — first scan is registry-aware
+    loadRegistry();
+  }
   }
 
   /* ---------------- Gut Trigger Quiz ---------------- */
@@ -384,8 +642,17 @@
            body:"Based on your answers, random tweaks probably won't stick. The 14-Day Meal Map gives you a staged meal framework, a clean-label grocery list, and the label scanner to decode any product in seconds."}
         : {title:"Start simple — you don't need the full kit yet.", plan:"Free 3-Day Meal Map", price:"$0",
            body:"You're closer than you think. Grab the free 3-Day Meal Map: 3 days of done-for-you meals, a clean-label grocery list, and a printable plan. Upgrade to the 14-Day Meal Map only when you're ready."};
+      const ARCHETYPES = [
+        {max:3,  name:"The Steady Starter",      line:"Your digestion looks steady and your label instincts are solid — keep the habits that are already working."},
+        {max:6,  name:"The Curious Label-Reader",line:"You've got early signals and growing awareness — a little structure goes a long way from here."},
+        {max:9,  name:"The System Seeker",       line:"Frequent discomfort plus label uncertainty is a pattern, not a coincidence — you'll do best with a full framework."},
+        {max:12, name:"The All-In Rebuilder",    line:"Your answers say you're ready for a complete reset — go all-in on the system and give it the nine days."}
+      ];
+      const arch = ARCHETYPES.find(a=>total<=a.max) || ARCHETYPES[ARCHETYPES.length-1];
       const res = document.getElementById("quiz-result");
       res.innerHTML =
+        '<p class="eyebrow" style="margin:0 0 6px">Your Gut Archetype: <b style="color:var(--deep-sage)">'+escapeHtml(arch.name)+'</b></p>'+
+        '<p class="muted" style="margin:0 0 10px;font-size:.92rem">'+escapeHtml(arch.line)+'</p>'+
         '<h3>'+escapeHtml(rec.title)+'</h3>'+
         '<p>'+escapeHtml(rec.body)+'</p>'+
         '<div class="tool-actions">'+
@@ -393,10 +660,10 @@
         '<button class="btn btn-ghost" id="quiz-share">Share my result</button></div>';
       res.scrollIntoView({behavior:"smooth",block:"center"});
       document.getElementById("quiz-share").addEventListener("click",()=>{
-        const txt = "My Rooted Vitality gut check → recommended: "+rec.plan+" ("+rec.price+"). "+SITE_CONFIG.domain;
+        const txt = "My Gut Archetype: "+arch.name+" → recommended: "+rec.plan+" ("+rec.price+"). "+SITE_CONFIG.domain;
         shareCard("Gut Trigger Quiz", txt);
       });
-      saveLocal("gut_quiz",{total,kit,picks});
+      saveLocal("gut_quiz",{total,kit,picks,archetype:arch.name});
       if(window.RV && window.RV.showLead){ const ql=document.getElementById("quiz-lead"); if(ql) window.RV.showLead(ql); }
     });
   }
