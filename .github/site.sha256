@@ -1,12 +1,12 @@
-91a177a4dd7e55a14f033c06b085be337563f62f70ea3fdd833f20f1c9a70f5b  ./index.html
-ddc273f595d362258f0bfeb9e1a3a45dfdbef17e0dba872f430d6e38e82595b3  ./gut-reset/index.html
+3e05b8dcda6bd9a935c17fd7d4d4b08261e711936024d2ced0818ed5888021f0  ./index.html
+8d8a5bd682bc77bf5a92d64f19436b4da29c5f3c5871de997fd88d021f0098de  ./gut-reset/index.html
 80ecf95b142a9201642a2de6dd7fd5451662dbb5a03607f72bb0fe5498a840fb  ./essentials/index.html
-5138d9a9d876293c98bed816509f7065569fd0f950acb9161191b4db390f2822  ./tools/gut-quiz/index.html
-e7c345b3ad59a7fa572e48b7285f8e0b5e32f9b2d1400c48e2e73a9168d0fbcf  ./tools/bloating-timer/index.html
-b5158f7c11770739ff4d1a7008436305dd16082b17e4ded600c40b22b3327651  ./tools/label-scanner/index.html
-346beb26f541b40e079441e3e0097d2fdcc36e326a0ea01eeaef282fabaef36a  ./legal/privacy/index.html
-84e1ca4a53ae25fd0bdbd40448be2b8b954c10a3ec2424b5feeb4fe71b256971  ./legal/terms/index.html
-0d2051e2e4279bef15c89056eec37cb85659be5282888015af5305f42016e645  ./legal/refund-policy/index.html
+7b8252232c08dbeea940b6af0bb62da76d09bd71cddd1c577ec5730640b54b43  ./tools/gut-quiz/index.html
+0d86a189ff1e27ad3a4dfdd50f00c1ae1e09e5d2da541014692ea271611b2923  ./tools/bloating-timer/index.html
+77f62e011ab09d92b4e3fd53fbf59388d95d6d290660bc4a84935fc66b391e30  ./tools/label-scanner/index.html
+5a100d74a9c08df724ac33ca9b39d979be9115b9666b7dbf8ce21d29fbf83303  ./legal/privacy/index.html
+a98e44de783fe469e07afc85ffe06ca2d063d0f712f4e634c367dff1723a27a0  ./legal/terms/index.html
+306d11e59c2d73f087be1e63652179f4a290bff31b009cc2e9a21e1f4edab397  ./legal/refund-policy/index.html
 654ac6a7b7c4a689415932670b14ff5fe1a4aba2912b1def453475fbad625dce  ./assets/js/site.js
 c035c43431b0c57ff314ee8114e77f85a2d2d7a9b5d41fec2bc5b16f9c40ea0e  ./assets/js/tools.js
 1376e7b564440e52f5a74c23a8f4e4b62edbecf92a2a6b7b94319f72f535a874  ./assets/css/styles.css
@@ -21,4 +21,4 @@ ba5f215cc9023a545261e2efc34476eb6f511b6f845fde354a0b0b45ebeae396  ./vercel.json
 ad3a666b95cebebc6afc10503bad4599ceebd2d9b6192a330dbd42911994a2fe  ./planners/clean-label-pantry-swap-bible/index.html
 0a4d45defe2e268c47402bfb588c7d35d39e84ee89c392eb9c210aece1645c12  ./planners/travel-workday-clean-eating-planner/index.html
 77c5da33c65758c10f2c35ccc4d0da4ef5f1d66264552655f576366b8b6432e2  ./assets/img/planner-p14-preview.png
-58f3cf48fef453d47feac2081302714456afc22e0e6e1066b93975076a8b990b  ./llms.txt
+c68792c5bd585a9eaf8dd2f28e1b0faba317e5e28392f2372988692fb02c700b  ./llms.txt

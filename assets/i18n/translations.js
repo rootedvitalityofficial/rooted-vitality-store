@@ -32,7 +32,7 @@ window.I18N = {
       "finalLead": "Loved the free sample? The 14-Day Meal Map adds the full framework, swaps, and a label-reading guide.",
       "finalCta1": "See the 14-Day Meal Map",
       "finalCta2": "Re-download the free sample",
-      "footNote": "Calm, clinical, plant-forward nutrition for real life — built on clean labels and small daily systems.",
+      "footNote": "Calm, evidence-informed, plant-forward nutrition for real life — built on clean labels and small daily systems.",
       "stickyTxt": "Get the free 3-Day Meal Map", "stickySub": "no card · start today", "stickyCta": "Get it free"
     }
   },
