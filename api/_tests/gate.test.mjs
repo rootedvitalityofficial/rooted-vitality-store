@@ -290,11 +290,11 @@ function runStatic() {
   ck('C5 config: robots.txt disallows /buyers/ and keeps sitemap line',
     /Disallow: \/buyers\//.test(robots) && robots.includes('Sitemap: https://www.rootedvitality.store/sitemap.xml'));
 
-  // C6 sitemap untouched (37, no buyers)
+  // C6 sitemap canonical set (40, no buyers)
   const sm = readFileSync(join(ROOT, 'sitemap.xml'), 'utf8');
   const urls = [...sm.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  ck('C6 canonicals: sitemap exactly 37 URLs, none in /buyers/',
-    urls.length === 37 && !urls.some((u) => u.includes('buyers') || u.includes('companion')));
+  ck('C6 canonicals: sitemap exactly 40 URLs, none in /buyers/',
+    urls.length === 40 && !urls.some((u) => u.includes('buyers') || u.includes('companion')));
 
   // C7 checkout wiring frozen
   const sitejs = readFileSync(join(ROOT, 'assets/js/site.js'), 'utf8');
