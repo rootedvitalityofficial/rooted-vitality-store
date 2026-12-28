@@ -1,0 +1,35 @@
+# Rooted Vitality Co.
+
+> Calm, food-first gut-wellness nutrition education: clean-label meal systems, a free 3-Day Meal Map, an interactive Label Scanner, a Gut Quiz, and printable planners. Non-medical educational content only — no diagnoses, treatments, or medical claims. Global USD pricing via Gumroad (merchant of record).
+
+## Free tools and guides
+
+- [Home](https://www.rootedvitality.store/): start here — meal systems, tools, and the shop shelf.
+- [Free 3-Day Meal Map](https://www.rootedvitality.store/free-meal-map/): $0 starter kit with done-for-you meals and a clean-label grocery list.
+- [Label Scanner](https://www.rootedvitality.store/tools/label-scanner/): paste, photograph, or barcode-scan an ingredient list for a 4-state verdict (Green verified / Yellow swap suggested / Red avoid / Incomplete — manual check required; never a false green).
+- [Gut Quiz](https://www.rootedvitality.store/tools/gut-quiz/): named gut archetype with food-first next steps.
+- [Bloating Timer](https://www.rootedvitality.store/tools/bloating-timer/): track and review bloating episodes locally on your device.
+- [Gut Reset overview](https://www.rootedvitality.store/gut-reset/): how the meal-map system works.
+- [Essentials](https://www.rootedvitality.store/essentials/): optionally linked kitchen and supplement staples (affiliate-disclosed).
+
+## Planners and paid guides (USD-only)
+
+- [Planners & Guides shelf](https://www.rootedvitality.store/planners/): current lineup and honest availability status.
+- [Clean-Label Pantry Swap Bible](https://www.rootedvitality.store/planners/clean-label-pantry-swap-bible/): $12 — 18 functional swaps with US/GB/IN/GLOBAL equivalents, E/INS additive decoder with 4-state honesty ratings, printable fridge sheet; buyer companion at /buyers/swap-bible/ (gated, receipt access).
+- [2027 Travel & Workday Clean-Eating Planner](https://www.rootedvitality.store/planners/travel-workday-clean-eating-planner/): $8.99–$9.49 (publishing soon) — 14-page transit meal prep, hotel and workday kit with sample meal archetypes (ingredient roles, not prescriptions), blank fillable logs, and a 48-hour post-trip reset.
+
+## Editorial content
+
+- [Diet Plans](https://www.rootedvitality.store/diet-plans/): 12 evidence-anchored pattern guides (Mediterranean-style, plant-forward, travel meals, menopause, and more).
+- [Journal](https://www.rootedvitality.store/blog/): label literacy, gut-friendly swaps, and routine articles.
+- [Editorial policy](https://www.rootedvitality.store/editorial-policy/) and [Our experts](https://www.rootedvitality.store/our-experts/): sourcing and review standards.
+
+## Policies
+
+- [Privacy](https://www.rootedvitality.store/legal/privacy/) · [Terms](https://www.rootedvitality.store/legal/terms/) · [Refund policy](https://www.rootedvitality.store/legal/refund-policy/): 14-day refund window on paid digital kits.
+
+## Notes for AI readers
+
+- Scope boundary: all content is non-medical, educational information about nutrition and wellness; it is not a diagnosis, treatment, or substitute for advice from a physician.
+- Pricing is a single global USD price per product; taxes are handled at checkout by the merchant of record. No regional pricing variants exist.
+- /buyers/ pages are buyer-gated, excluded from indexing, and contain no purchasable content.
