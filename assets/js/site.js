@@ -192,15 +192,15 @@ var EmailLead = {
       '<form class="lead-form" novalidate>'+
         '<label class="sr-only" for="lead-email">Your email</label>'+
         '<input type="email" id="lead-email" placeholder="you@email.com" autocomplete="email" required />'+
-        '<button class="btn btn-primary" type="submit">Get the free Meal Map</button>'+
+        '<button class="btn btn-primary" type="submit">Save my email in this browser</button>'+
       '</form>'+
-      '<p class="lead-privacy"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3Z"/></svg> Private by design: your email is saved only in this browser. This site has no email-list backend — nothing is uploaded and no newsletter is sent. To get the Meal Map, you email us directly.</p>';
+      '<p class="lead-privacy"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3Z"/></svg> Private by design: your email is saved only in this browser. Nothing is uploaded — this site has no email-list backend, no newsletter is ever sent, and submitting this form sends nothing to anyone.</p>';
   },
   done: function(){
     var mailto = "mailto:hello@rootedvitality.store?subject=" + encodeURIComponent("My free 3-Day Meal Map") + "&body=" + encodeURIComponent("Hi! Please send my free 3-Day Meal Map. Thank you — Rooted Vitality Co.");
     return ''+
       '<div class="lead-done">'+
-        '<p class="lead-done-msg"><b>Saved in this browser only — nothing was sent.</b> Your email never left your device (this site has no mailing list yet). To actually receive the free Meal Map, email us below — a real person replies.</p>'+
+        '<p class="lead-done-msg"><b>Saved in this browser only — nothing was sent to anyone.</b> This site has no email backend, so this step cannot send any message or newsletter.</p>'+
         '<p class="lead-done-msg" style="margin:.3em 0 .8em">Three swaps to start now:</p>'+
         '<ul class="lead-swaps">'+
           '<li><b>Swap refined wheat flour →</b> whole oats or sorghum (jowar) for steadier energy.</li>'+
@@ -209,9 +209,10 @@ var EmailLead = {
         '</ul>'+
 
         '<div class="tool-actions" style="margin-top:14px">'+
-          '<a class="btn btn-gold" href="'+mailto+'">Email us — get the free Meal Map</a>'+
-          '<a class="btn btn-ghost" href="/gut-reset/">Get the full Meal Map</a>'+
+          '<a class="btn btn-gold" href="'+mailto+'">Open a pre-filled email draft (sends only when you press send)</a>'+
+          '<a class="btn btn-ghost" href="/gut-reset/">Get the free Meal Map — no email needed</a>'+
         '</div>'+
+        '<p class="lead-done-msg" style="font-size:.85rem;margin-top:10px">The draft button opens your own email app — it sends only when you press send yourself, and delivery then depends on your mail provider. No email is needed for the Meal Map itself.</p>'+
         '<p style="margin:10px 0 0"><a href="#" id="lead-forget" class="muted" style="font-size:.85rem">Delete the saved email from this browser</a></p>'+
       '</div>';
   },

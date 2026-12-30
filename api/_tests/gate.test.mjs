@@ -515,6 +515,40 @@ try {
       S.setReg(null); return ok; })());
   ck('S8 scanner: Green verdict language is honest (no "Verified Clean")',
     () => !/Verified Clean/i.test(S.STATE4.green.verdict) && /No known flags/i.test(S.STATE4.green.verdict));
+  ck('S9 scanner: semicolon- and newline-separated lists parse and penalise',
+    (() => { const a = S.analyzeText('soybean oil; maltodextrin; salt');
+      const b = S.analyzeText('soybean oil\nmaltodextrin\nsalt');
+      return a.state === 'red' && b.state === 'red' && a.terms === 3 && b.terms === 3; })());
+  ck('S10 scanner: flagged ingredient inside parentheses is caught',
+    (() => { const r = S.analyzeText('enriched wheat flour (contains maltodextrin), salt');
+      return r.found.some(f => /maltodextrin/i.test(f.name)) && r.unknown.some(t => /salt/i.test(t)) && r.state === 'yellow'; })());
+  ck('S11 scanner: malformed punctuation-only input never returns Green',
+    (() => { const r = S.analyzeText('!!! ??? ### !!! ??? ### !!!');
+      return r.state === 'yellow' && r.unknown.length === r.terms; })());
+  ck('S12 scanner: empty and whitespace input -> Incomplete (never Green)',
+    (() => S.analyzeText('').state === 'incomplete' && S.analyzeText('    ').state === 'incomplete')());
+  ck('S13 scanner: low-confidence OCR -> Incomplete (never Green)',
+    (() => S.analyzeText('soybean oil, maltodextrin, sugar, salt, water, flour', 'ocr', 55).state === 'incomplete')());
+  ck('S14 scanner: adequate-length OCR garbage -> Yellow (never Green)',
+    (() => { const r = S.analyzeText('blorbo flim flam wibble wobble scrimblo slorbus blammo', 'ocr', 88);
+      return r.state === 'yellow' && r.known === 0; })());
+  ck('S15 scanner: ellipsis-truncated list -> Incomplete (never Green)',
+    (() => S.analyzeText('soybean oil, maltodextrin, sugar, ...').state === 'incomplete')());
+  ck('S16 scanner: duplicate ingredients counted once (case-insensitive)',
+    (() => { const r = S.analyzeText('soybean oil, soybean oil, SOYBEAN OIL, maltodextrin');
+      return r.found.filter(f => /soybean/i.test(f.name)).length === 1 && r.score === 40 && r.state === 'red'; })());
+  { const crypto = require('node:crypto');
+    const bad = [];
+    readFileSync(join(ROOT, '.github/site.sha256'), 'utf8').trim().split('\n').forEach(line => {
+      const m = line.match(/^([0-9a-f]{64})  \.\/(.+)$/);
+      if(!m){ bad.push('format: ' + line.slice(0, 40)); return; }
+      try {
+        const h = crypto.createHash('sha256').update(readFileSync(join(ROOT, m[2]))).digest('hex');
+        if(h !== m[1]) bad.push('stale: ' + m[2]);
+      } catch(e) { bad.push('missing: ' + m[2]); }
+    });
+    ck('S17 manifest: .github/site.sha256 fresh vs working tree (CI sha256sum parity guard)',
+      bad.length === 0, bad.slice(0, 2).join(' | ')); }
   console.log('scanner-core: DB entries=' + S.DB.length + ' (extracted OK)');
 } catch (e) {
   fail++; failures.push('SCANNER CORE: ' + (e && e.message));

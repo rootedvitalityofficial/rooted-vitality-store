@@ -146,7 +146,9 @@
     }
     /* ---- ingredient term segmentation + recognition coverage ---- */
     function splitTerms(text){
-      return (text||"").split(/[,;\u2022\n\r]+/).map(s=>s.replace(/\(.*?\)/g," ").trim()).filter(s=>s.length>1);
+      /* keep parenthetical content: "(contains maltodextrin)" must still be scannable;
+         hyphenated compounds normalised to spaces so "high-fructose" matches "high fructose" */
+      return (text||"").split(/[,;\u2022\n\r]+/).map(s=>s.replace(/[-\u2010\u2011\u2013\u2014]/g," ").replace(/\s+/g," ").trim()).filter(s=>s.length>1);
     }
     /* completeness gate — never a false Green (SSOT §6 4-state rule) */
     function completenessIssue(raw, mode, ocrConf){
@@ -176,27 +178,28 @@
       const terms = splitTerms(text);
       const found = [];
       const unknown = [];
-      const rank = { bad:0, warn:1, ok:2 };
       const seen = {};
       const aliasList = (REG && REG.additive_aliases) ? REG.additive_aliases : [];
       terms.forEach(term=>{
-        let best = null;
-        DB.forEach(([name,sev,note])=>{
-          if(matchesTerm(term,name) && (!best || rank[sev] < rank[best.sev])) best = { name, sev, note, src:"db", term };
-        });
+        const hits = [];
+        DB.forEach(([name,sev,note])=>{ if(matchesTerm(term,name)) hits.push({ name, sev, note, src:"db", term }); });
         aliasList.forEach(a=>{
           const keys = [a.e, a.ins, a.us_name].filter(Boolean).map(k=>String(k).toLowerCase());
           if(keys.some(k=>matchesTerm(term,k))){
-            const cand = { name: a.us_name, sev: a.sev || "warn", note: a.note || ("Alias " + (a.e||a.ins||"") + " → " + a.canonical), canonical: a.canonical, src:"alias", term };
-            if(!best || rank[cand.sev] < rank[best.sev]) best = cand;
+            hits.push({ name: a.us_name, sev: a.sev || "warn", note: a.note || ("Alias " + (a.e||a.ins||"") + " → " + a.canonical), canonical: a.canonical, src:"alias", term });
           }
         });
-        if(best){
-          const key = best.canonical || best.name.toLowerCase();
-          if(!seen[key]){ seen[key] = 1; found.push(best); }
-        } else {
-          unknown.push(term);
-        }
+        /* longest-match-wins inside one term: "high fructose corn syrup" subsumes generic
+           "fructose"/"corn syrup", so one listed ingredient is never counted twice.
+           Parenthetical flags (e.g. "(contains maltodextrin)") are caught because the
+           parenthetical content stays part of the term. */
+        hits.sort((a,b)=> b.name.length - a.name.length);
+        const accepted = hits.filter(h => !hits.some(o => o !== h && o.name.length > h.name.length && matchesTerm(o.name, h.name)));
+        if(accepted.length === 0){ unknown.push(term); return; }
+        accepted.forEach(f=>{
+          const key = f.canonical || f.name.toLowerCase();
+          if(!seen[key]){ seen[key] = 1; found.push(f); }
+        });
       });
       const W = regWeights();
       let penalty = 0;
