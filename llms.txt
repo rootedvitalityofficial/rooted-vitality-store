@@ -6,7 +6,7 @@
 
 - [Home](https://www.rootedvitality.store/): start here — meal systems, tools, and the shop shelf.
 - [Free 3-Day Meal Map](https://www.rootedvitality.store/free-meal-map/): $0 starter kit with done-for-you meals and a clean-label grocery list.
-- [Label Scanner](https://www.rootedvitality.store/tools/label-scanner/): paste, photograph, or barcode-scan an ingredient list for a 4-state verdict (Green verified / Yellow swap suggested / Red avoid / Incomplete — manual check required; never a false green).
+- [Label Scanner](https://www.rootedvitality.store/tools/label-scanner/): paste, photograph, or barcode-scan an ingredient list for a 4-state verdict (Green = no known flags matched, only when every listed ingredient is recognized / Yellow = flagged or not fully recognized / Red = avoid / Incomplete — manual check required; never a false green, and never a safety certification).
 - [Gut Quiz](https://www.rootedvitality.store/tools/gut-quiz/): named gut archetype with food-first next steps.
 - [Bloating Timer](https://www.rootedvitality.store/tools/bloating-timer/): track and review bloating episodes locally on your device.
 - [Gut Reset overview](https://www.rootedvitality.store/gut-reset/): how the meal-map system works.

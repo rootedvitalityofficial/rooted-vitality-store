@@ -8,6 +8,7 @@
 (function(){
   "use strict";
 
+  /*SCAN_CORE_START — pure scan core: no DOM here. Unit-tested in node via api/_tests/gate.test.mjs */
   /* ---------------- Ingredient knowledge base ---------------- */
   // sev: "bad" | "warn" | "ok"   (ok = clean / preferred)
   const DB = [
@@ -95,14 +96,7 @@
   ];
 
   /* ---------------- Sage Scanner ---------------- */
-  function initScanner(){
-    const box = document.getElementById("sage-input");
-    if(!box) return;
-    const go = document.getElementById("sage-go");
-    const out = document.getElementById("sage-result");
-    const chips = document.querySelector(".sage-chips");
-
-    /* ---- swap_registry cache (Phase 2): localStorage → network, per SSOT §5/§6 ---- */
+  /* ---- swap_registry cache (Phase 2): localStorage → network, per SSOT §5/§6 ---- */
     let REG = null;
     const REG_DEFAULT_W = { bad: 30, warn: 12, ok: 0 }; // mirrors swap_registry.json scoring.weights
     async function loadRegistry(){
@@ -130,18 +124,29 @@
       if(REG && REG.scoring && REG.scoring.multipliers && REG.scoring.multipliers[key]) return REG.scoring.multipliers[key];
       return fallback;
     }
-    /* alias index: "e211" / "ins 211" / "sodium benzoate" → ADD_* canonical + sev */
+    /* alias index: "e211" / "ins 211" / "sodium benzoate" → ADD_* canonical + sev (whole-word matched, never substring) */
     function aliasHits(text){
       const out = [];
       if(!REG || !REG.additive_aliases) return out;
-      const low = (text||"").toLowerCase();
       REG.additive_aliases.forEach(a=>{
         const keys = [a.e, a.ins, a.us_name].filter(Boolean).map(k=>String(k).toLowerCase());
-        if(keys.some(k=>low.includes(k))){
+        if(keys.some(k=>matchesTerm(text,k))){
           out.push({ name: a.us_name, sev: a.sev || "warn", note: a.note || ("Alias " + (a.e||a.ins||"") + " → " + a.canonical), canonical: a.canonical, src: "alias" });
         }
       });
       return out;
+    }
+    function setReg(r){ REG = r; } /* test hook (node unit tests) */
+    /* ---- honest term matching: whole-word/whole-phrase only ---- */
+    function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    function matchesTerm(hay, name){
+      const n = String(name||"").toLowerCase().trim();
+      if(!hay || n.length < 2) return false;
+      return new RegExp("(^|[^a-z0-9])" + escRe(n) + "([^a-z0-9]|$)", "i").test(String(hay));
+    }
+    /* ---- ingredient term segmentation + recognition coverage ---- */
+    function splitTerms(text){
+      return (text||"").split(/[,;\u2022\n\r]+/).map(s=>s.replace(/\(.*?\)/g," ").trim()).filter(s=>s.length>1);
     }
     /* completeness gate — never a false Green (SSOT §6 4-state rule) */
     function completenessIssue(raw, mode, ocrConf){
@@ -155,20 +160,44 @@
       return null;
     }
     const STATE4 = {
-      green:     { cls:"ok",     verdict:"Green — Verified Clean" },
+      green:     { cls:"ok",     verdict:"Green — No known flags matched our database" },
       yellow:    { cls:"warn",   verdict:"Yellow — Flagged / Swap Suggested" },
       red:       { cls:"bad",    verdict:"Red — Avoid / High-Flag" },
       incomplete:{ cls:"manual", verdict:"Incomplete / Manual Check Required" }
     };
     /* ---- shared scoring (reused for pasted labels AND scanned products) ---- */
-    /* Score = 100 - min(100, sum(w_i * m_i)) per SSOT, + mandatory confidence check */
+    /* Score = 100 - min(100, sum(w_i * m_i)) per SSOT, + mandatory confidence check.
+       HONESTY RULE (v2): a Green result additionally requires EVERY listed ingredient
+       to be recognized by the database/registry. Absence of a match is never proof of
+       safety — unrecognized terms always cap the result at Yellow. */
     function analyzeText(raw, mode, ocrConf){
       mode = mode || "paste";
       const text = (raw||"");
-      const low = text.toLowerCase();
+      const terms = splitTerms(text);
       const found = [];
-      DB.forEach(([name,sev,note])=>{ if(low.includes(name)) found.push({name,sev,note,src:"db"}); });
-      aliasHits(text).forEach(a=>{ if(!found.some(f=>f.canonical===a.canonical)) found.push(a); });
+      const unknown = [];
+      const rank = { bad:0, warn:1, ok:2 };
+      const seen = {};
+      const aliasList = (REG && REG.additive_aliases) ? REG.additive_aliases : [];
+      terms.forEach(term=>{
+        let best = null;
+        DB.forEach(([name,sev,note])=>{
+          if(matchesTerm(term,name) && (!best || rank[sev] < rank[best.sev])) best = { name, sev, note, src:"db", term };
+        });
+        aliasList.forEach(a=>{
+          const keys = [a.e, a.ins, a.us_name].filter(Boolean).map(k=>String(k).toLowerCase());
+          if(keys.some(k=>matchesTerm(term,k))){
+            const cand = { name: a.us_name, sev: a.sev || "warn", note: a.note || ("Alias " + (a.e||a.ins||"") + " → " + a.canonical), canonical: a.canonical, src:"alias", term };
+            if(!best || rank[cand.sev] < rank[best.sev]) best = cand;
+          }
+        });
+        if(best){
+          const key = best.canonical || best.name.toLowerCase();
+          if(!seen[key]){ seen[key] = 1; found.push(best); }
+        } else {
+          unknown.push(term);
+        }
+      });
       const W = regWeights();
       let penalty = 0;
       found.forEach(f=>{
@@ -178,16 +207,35 @@
       });
       const issue = completenessIssue(text, mode, ocrConf);
       if(issue) penalty *= regMult("truncated_text", 1.5);
-      const score = Math.max(0, Math.round(100 - Math.min(100, penalty)));
+      let score = Math.max(0, Math.round(100 - Math.min(100, penalty)));
+      if(unknown.length > 0 && !issue) score = Math.min(score, 79); /* honest ceiling: unrecognized terms can never read as a strong pass */
+      const totalTerms = terms.length;
+      const knownCount = totalTerms - unknown.length;
       let state;
       if(issue) state = "incomplete";
-      else if(score >= 80) state = "green";
+      else if(totalTerms > 0 && unknown.length === 0 && score >= 80) state = "green";
       else if(score >= 50) state = "yellow";
       else state = "red";
+      let verdict = STATE4[state].verdict;
+      if(state === "yellow" && unknown.length > 0){
+        verdict = found.length
+          ? "Yellow — Flagged items matched, and some ingredients are not in our reference database"
+          : "Yellow — No known flags matched, and some ingredients are not in our reference database";
+      }
       const order = {bad:0, warn:1, ok:2};
       found.sort((a,b)=>order[a.sev]-order[b.sev]);
-      return { score, verdict: STATE4[state].verdict, cls: STATE4[state].cls, state, incompleteReason: issue, found };
+      return { score, verdict, cls: STATE4[state].cls, state, incompleteReason: issue, found, terms: totalTerms, known: knownCount, unknown: unknown.slice() };
     }
+    if (typeof module !== "undefined" && module && module.exports) {
+      module.exports = { analyzeText, splitTerms, matchesTerm, completenessIssue, aliasHits, setReg, regWeights, regMult, STATE4, DB };
+    }
+    /*SCAN_CORE_END*/
+    function initScanner(){
+    const box = document.getElementById("sage-input");
+    if(!box) return;
+    const go = document.getElementById("sage-go");
+    const out = document.getElementById("sage-result");
+    const chips = document.querySelector(".sage-chips");
     function sageFlagsHTML(found){
       if(!found.length) return '<li><span>No flagged ingredients matched our database.</span><span class="tag tag-ok">good</span></li>';
       return found.map(f=>'<li><span>'+escapeHtml(f.name)+'<br><span class="muted" style="font-size:.82rem">'+escapeHtml(f.note)+'</span></span><span class="tag tag-'+f.sev+'">'+(f.sev==="bad"?"avoid":f.sev==="warn"?"limit":"good")+'</span></li>').join("");
@@ -198,20 +246,23 @@
       if((box.value||"").trim().length < 4){ out.innerHTML = '<p class="muted">Paste an ingredient list to begin.</p>'; return; }
       out.dataset.live = "1";
       out.className = "result "+r.cls;
-      const banner = r.state === "incomplete"
-        ? '<div class="state-banner" role="status">⚠ <b>Incomplete / Manual Check Required</b> — '+escapeHtml(r.incompleteReason||"The ingredient text could not be fully verified.")+' Nothing is marked Green until the full list is readable.</div>'
+      const capBanner = (r.state !== "incomplete" && r.unknown && r.unknown.length)
+        ? '<div class="state-banner" role="status">⚠ <b>Not fully recognized</b> — '+r.unknown.length+' ingredient(s) are not in our reference database ('+escapeHtml(r.unknown.slice(0,4).join(", "))+(r.unknown.length>4?"…":"")+'). No Green result is possible until every listed ingredient is recognized.</div>'
         : '';
+      const banner = (r.state === "incomplete"
+        ? '<div class="state-banner" role="status">⚠ <b>Incomplete / Manual Check Required</b> — '+escapeHtml(r.incompleteReason||"The ingredient text could not be fully verified.")+' Nothing is marked Green until the full list is readable.</div>'
+        : '') + capBanner;
       out.innerHTML =
         banner+
         '<div class="score-ring"><div class="score-num">'+r.score+'<span style="font-size:1rem;color:var(--muted)">/100</span></div>'+
         '<div><strong style="font-family:var(--serif);font-size:1.3rem;color:var(--deep-sage)">'+escapeHtml(r.verdict)+'</strong>'+
         '<p class="muted" style="margin:.2em 0 0">'+(r.state === "incomplete"
           ? 'Edit the text above until the full ingredient list is readable, then scan again.'
-          : 'We scanned <b>'+(box.value.split(",").filter(Boolean).length||1)+'</b> items against our clean-label database + swap registry aliases.')+'</p></div></div>'+
+          : 'Recognized <b>'+r.known+'</b> of <b>'+r.terms+'</b> listed ingredients against our reference database + swap-registry aliases.'+(r.unknown.length ? ' Not recognized: <b>'+escapeHtml(r.unknown.slice(0,4).join(", "))+(r.unknown.length>4?"…":"")+'</b>.' : ' Every listed ingredient was recognized.'))+'</p></div></div>'+
         '<ul class="flag-list">'+(r.state==="incomplete"
           ? '<li><span>Full verdict pending a readable ingredient list — edit the text above and scan again.</span><span class="tag tag-manual">manual check</span></li>'
           : sageFlagsHTML(r.found))+'</ul>'+
-        '<p class="muted" style="font-size:.8rem;margin-top:14px">Educational heuristic only — not medical advice. Results depend on the label you pasted.</p>'+
+        '<p class="muted" style="font-size:.8rem;margin-top:14px">Educational heuristic only — not medical advice and never a safety certification. A Green result means no database flags matched with full coverage; it is not proof of safety. Results depend on the label you pasted.</p>'+
         '<div class="tool-actions"><button class="btn btn-gold btn-sm" id="sage-save">Save my scan</button>'+
         '<button class="btn btn-ghost btn-sm" id="sage-share">Share result</button></div>'+
         '<div class="report-wrap"><button type="button" class="report-link" id="sage-report">Report Wrong Ingredient</button>'+

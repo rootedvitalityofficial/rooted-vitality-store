@@ -480,5 +480,46 @@ try {
   restoreEnv();
   gum.close();
 }
+// ---- S-SUITE: scanner core unit tests (pure block extracted from tools.js) ----
+try {
+  const toolsSrc = readFileSync(join(ROOT, 'assets/js/tools.js'), 'utf8');
+  let coreSrc = toolsSrc.split('/*SCAN_CORE_START')[1] || '';
+  coreSrc = coreSrc.slice(coreSrc.indexOf('*/') + 2);
+  coreSrc = coreSrc.split('/*SCAN_CORE_END')[0];
+  const sandbox = { exports: {} };
+  const S = new Function('module', 'exports', coreSrc + '\nreturn module.exports;')(sandbox, sandbox.exports);
+  ck('S1 scanner: all-unknown list can NEVER return Green (P0 trust fix)',
+    (() => { const r = S.analyzeText('moonstone powder, xylozyme gum, azure bloom extract, quasar crunch flakes');
+      return r.state === 'yellow' && !/green/i.test(r.verdict) && r.unknown.length === 4 && r.known === 0 && r.score <= 79; })());
+  ck('S2 scanner: fully-recognized clean list returns Green with 100% coverage',
+    (() => { const r = S.analyzeText('olive oil, coconut oil, cocoa butter');
+      return r.state === 'green' && r.known === r.terms && r.unknown.length === 0; })());
+  ck('S3 scanner: flagged list returns Red',
+    (() => S.analyzeText('soybean oil, high fructose corn syrup, palm oil, sucralose').state === 'red')());
+  ck('S4 scanner: per-ingredient dedupe — HFCS counted once (no fructose double-penalty)',
+    (() => S.analyzeText('high fructose corn syrup').score === 70)());
+  ck('S5 scanner: partial coverage caps at Yellow and reports unknown terms',
+    (() => { const r = S.analyzeText('olive oil, moonstone powder');
+      return r.state === 'yellow' && r.unknown.includes('moonstone powder'); })());
+  ck('S6 scanner: mid-word truncation becomes an unknown term (no silent pass)',
+    (() => { const r = S.analyzeText('soybean oil, sugar, dext');
+      return r.state === 'yellow' && r.unknown.some(t => /dext/.test(t)); })());
+  ck('S7 scanner: E-number whole-word matching (e211 matches, e2110 does not)',
+    (() => { S.setReg({ scoring: { weights: { bad: 30, warn: 12, ok: 0 } },
+        additive_aliases: [{ e: 'E211', ins: '211', us_name: 'Sodium Benzoate', sev: 'warn', canonical: 'ADD_BENZOATE', note: 'test alias' }] });
+      const hit = S.analyzeText('water, e211, salt');
+      const miss = S.analyzeText('water, e2110, salt');
+      const ok = hit.found.some(f => f.canonical === 'ADD_BENZOATE')
+        && !miss.found.some(f => f.canonical === 'ADD_BENZOATE')
+        && hit.state !== 'green';
+      S.setReg(null); return ok; })());
+  ck('S8 scanner: Green verdict language is honest (no "Verified Clean")',
+    () => !/Verified Clean/i.test(S.STATE4.green.verdict) && /No known flags/i.test(S.STATE4.green.verdict));
+  console.log('scanner-core: DB entries=' + S.DB.length + ' (extracted OK)');
+} catch (e) {
+  fail++; failures.push('SCANNER CORE: ' + (e && e.message));
+  console.log('FAIL — SCANNER CORE:', e);
+}
+
 console.log(`\nRESULT: ${pass} passed, ${fail} failed, ${pass + fail} total`);
 if (fail) { console.log('Failures:\n - ' + failures.join('\n - ')); process.exit(1); }

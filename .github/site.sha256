@@ -3,12 +3,12 @@ b692cd0f1dde12df8e9346d17c46520f322c0a7ea8bc9db2afb1604c438a0f85  ./gut-reset/in
 80ecf95b142a9201642a2de6dd7fd5451662dbb5a03607f72bb0fe5498a840fb  ./essentials/index.html
 7b8252232c08dbeea940b6af0bb62da76d09bd71cddd1c577ec5730640b54b43  ./tools/gut-quiz/index.html
 0d86a189ff1e27ad3a4dfdd50f00c1ae1e09e5d2da541014692ea271611b2923  ./tools/bloating-timer/index.html
-77f62e011ab09d92b4e3fd53fbf59388d95d6d290660bc4a84935fc66b391e30  ./tools/label-scanner/index.html
+624f3b3ebc7377c8a3ab89fefdea9b7acf628f48d55e6314a2c0790f7c5d6963  ./tools/label-scanner/index.html
 5a100d74a9c08df724ac33ca9b39d979be9115b9666b7dbf8ce21d29fbf83303  ./legal/privacy/index.html
 a98e44de783fe469e07afc85ffe06ca2d063d0f712f4e634c367dff1723a27a0  ./legal/terms/index.html
 306d11e59c2d73f087be1e63652179f4a290bff31b009cc2e9a21e1f4edab397  ./legal/refund-policy/index.html
-654ac6a7b7c4a689415932670b14ff5fe1a4aba2912b1def453475fbad625dce  ./assets/js/site.js
-c035c43431b0c57ff314ee8114e77f85a2d2d7a9b5d41fec2bc5b16f9c40ea0e  ./assets/js/tools.js
+2755766ed8b67b52b9d77141582e9b068288d9d1595fd996539467c3bbd794b8  ./assets/js/site.js
+e69f5fc172d6215da186ce3ad7984adc40988a5e6a031e5abf50187c7b93c466  ./assets/js/tools.js
 1376e7b564440e52f5a74c23a8f4e4b62edbecf92a2a6b7b94319f72f535a874  ./assets/css/styles.css
 8fc0d79a4091b933271efe5e887c474b653b17ef46e0eb52db7651782e9263fa  ./assets/img/favicon.svg
 96176dcbda2e1c50ebf22cf925c29a40b88b19fccc2f06ca6a98460667d79f4c  ./assets/img/og-image.svg
@@ -21,4 +21,4 @@ ba5f215cc9023a545261e2efc34476eb6f511b6f845fde354a0b0b45ebeae396  ./vercel.json
 377d3e1399c2dc81601ad21cf6be73c84d127a810509d2db3becfd311fa66a2b  ./planners/clean-label-pantry-swap-bible/index.html
 a26dae215ef40c3fb76acc2cd27723561a71320c7a607a5718cb5dce6e78f7e7  ./planners/travel-workday-clean-eating-planner/index.html
 77c5da33c65758c10f2c35ccc4d0da4ef5f1d66264552655f576366b8b6432e2  ./assets/img/planner-p14-preview.png
-c68792c5bd585a9eaf8dd2f28e1b0faba317e5e28392f2372988692fb02c700b  ./llms.txt
+00ed33d43dc5919180d80a384d8f809059b1c88c1f41076b03ace7fb59dd84a0  ./llms.txt
