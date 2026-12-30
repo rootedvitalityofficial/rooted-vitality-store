@@ -549,6 +549,24 @@ try {
     });
     ck('S17 manifest: .github/site.sha256 fresh vs working tree (CI sha256sum parity guard)',
       bad.length === 0, bad.slice(0, 2).join(' | ')); }
+  { S.setReg({ scoring: { weights: { bad: 30, warn: 12, ok: 0 } },
+      additive_aliases: [
+        { e: 'E211', ins: '211', us_name: 'Sodium benzoate', sev: 'warn', canonical: 'ADD_SODIUM_BENZOATE', note: 'test alias' },
+        { e: 'E951', ins: '951', us_name: 'Aspartame', sev: 'warn', canonical: 'ADD_ASPARTAME', note: 'test alias' }
+      ] });
+    const both = S.analyzeText('sodium benzoate, salt');
+    const bList = both.found.filter(f => /sodium benzoate/i.test(f.name));
+    const asp = S.analyzeText('aspartame, water');
+    const cross = S.analyzeText('sodium benzoate, e211');
+    const crossList = cross.found.filter(f => /sodium benzoate/i.test(f.name));
+    const aliasOnly = S.analyzeText('water, e2110, e211, salt');
+    const ok = bList.length === 1 && bList[0].src === 'db'
+      && asp.found.filter(f => /aspartame/i.test(f.name)).length === 1 && asp.found.find(f => /aspartame/i.test(f.name)).sev === 'bad'
+      && crossList.length === 1
+      && aliasOnly.found.some(f => f.src === 'alias') && aliasOnly.state !== 'green';
+    S.setReg(null);
+    ck('S18 scanner: DB+alias identity merge — same additive never double-counted; DB severity wins; cross-term collapse (sodium benzoate + e211 = one entry)',
+      ok); }
   console.log('scanner-core: DB entries=' + S.DB.length + ' (extracted OK)');
 } catch (e) {
   fail++; failures.push('SCANNER CORE: ' + (e && e.message));

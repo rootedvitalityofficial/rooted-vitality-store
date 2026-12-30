@@ -181,24 +181,45 @@
       const seen = {};
       const aliasList = (REG && REG.additive_aliases) ? REG.additive_aliases : [];
       terms.forEach(term=>{
-        const hits = [];
-        DB.forEach(([name,sev,note])=>{ if(matchesTerm(term,name)) hits.push({ name, sev, note, src:"db", term }); });
+        /* identity-merge: DB and registry aliases can describe the SAME additive
+           (e.g. "sodium benzoate" in DB and as alias E211). One listed ingredient
+           must never be counted twice, and the DB entry (authoritative sev/note,
+           no unverified-alias multiplier) wins. */
+        const termMap = {};
+        const identsOf = f => {
+          const ids = [];
+          if(f.src === "alias"){ if(f.name) ids.push(f.name.toLowerCase()); if(f.canonical) ids.push(String(f.canonical).toLowerCase()); }
+          else ids.push(f.name.toLowerCase());
+          return ids;
+        };
+        const register = f => { identsOf(f).forEach(id => { termMap[id] = f; }); };
+        DB.forEach(([name,sev,note])=>{
+          if(matchesTerm(term,name)){
+            const hit = { name, sev, note, src:"db", term };
+            if(!termMap[name.toLowerCase()]) register(hit);
+          }
+        });
         aliasList.forEach(a=>{
           const keys = [a.e, a.ins, a.us_name].filter(Boolean).map(k=>String(k).toLowerCase());
           if(keys.some(k=>matchesTerm(term,k))){
-            hits.push({ name: a.us_name, sev: a.sev || "warn", note: a.note || ("Alias " + (a.e||a.ins||"") + " → " + a.canonical), canonical: a.canonical, src:"alias", term });
+            const hit = { name: a.us_name, sev: a.sev || "warn", note: a.note || ("Alias " + (a.e||a.ins||"") + " → " + a.canonical), canonical: a.canonical, src:"alias", term };
+            if(!identsOf(hit).some(id => termMap[id])) register(hit);
           }
         });
+        let merged = Object.values(termMap);
         /* longest-match-wins inside one term: "high fructose corn syrup" subsumes generic
            "fructose"/"corn syrup", so one listed ingredient is never counted twice.
            Parenthetical flags (e.g. "(contains maltodextrin)") are caught because the
            parenthetical content stays part of the term. */
-        hits.sort((a,b)=> b.name.length - a.name.length);
-        const accepted = hits.filter(h => !hits.some(o => o !== h && o.name.length > h.name.length && matchesTerm(o.name, h.name)));
+        merged.sort((a,b)=> b.name.length - a.name.length);
+        const accepted = merged.filter(h => !merged.some(o => o !== h && o.name.length > h.name.length && matchesTerm(o.name, h.name)));
         if(accepted.length === 0){ unknown.push(term); return; }
         accepted.forEach(f=>{
-          const key = f.canonical || f.name.toLowerCase();
-          if(!seen[key]){ seen[key] = 1; found.push(f); }
+          /* global dedupe: also collapse across terms (e.g. "sodium benzoate, e211") */
+          const ids = identsOf(f);
+          if(ids.some(id => seen[id])) return;
+          ids.forEach(id => { seen[id] = 1; });
+          found.push(f);
         });
       });
       const W = regWeights();
