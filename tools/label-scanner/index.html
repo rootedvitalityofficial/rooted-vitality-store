@@ -128,7 +128,12 @@
                 <div id="ocr-stage" class="ocr-stage" hidden>
                   <canvas id="ocr-canvas" aria-label="Captured photo — drag to select the ingredients box"></canvas>
                   <p class="scan-note" id="ocr-hint">Drag on the photo to crop to the ingredients box.</p>
-                  <div class="tool-actions"><button type="button" class="btn btn-primary btn-sm" id="ocr-run">Crop &amp; read text</button></div>
+                  <div class="tool-actions" role="group" aria-label="Image correction controls">
+                    <button type="button" class="btn btn-primary btn-sm" id="ocr-run">Crop &amp; read text</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="ocr-rotate">Rotate 90°</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="ocr-contrast">Contrast: boost (for glare)</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="ocr-rerun">Re-run OCR</button>
+                  </div>
                 </div>
                 <p class="scan-note" id="ocr-status" role="status" aria-live="polite"></p>
                 <div id="ocr-confirm" hidden>

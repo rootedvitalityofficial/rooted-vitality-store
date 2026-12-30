@@ -87,14 +87,15 @@ await page.waitForFunction(() => /Could not reach Open Food Facts|has no record|
 all = await page.textContent('#product-result');
 rec('barcode-network-failure', /Could not reach Open Food Facts/.test(all) ? 'PASS' : 'FAIL', all.slice(0, 70));
 
-// 12. barcode not found
+// 12. barcode not found — V3: workflow must NOT dead-end (fallback card with 4 wired actions)
 await page.unroute('**/world.openfoodfacts.org/**');
 await page.route('**/world.openfoodfacts.org/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 0 }) }));
 await page.fill('#bc-input', '0000000000000');
 await page.click('#bc-go');
-await page.waitForFunction(() => /has no record for barcode/.test((document.getElementById('product-result')||{}).textContent || ''), null, { timeout: 10000 });
+await page.waitForFunction(() => /Product not found in the current database/.test((document.getElementById('product-result')||{}).textContent || ''), null, { timeout: 10000 });
 all = await page.textContent('#product-result');
-rec('barcode-not-found', /has no record for barcode/.test(all) ? 'PASS' : 'FAIL');
+const nfButtons = await page.evaluate(() => ['nf-scanqr','nf-photo','nf-search','nf-paste'].filter(id => !!document.getElementById(id)).length);
+rec('barcode-not-found', /Product not found in the current database/.test(all) && /Barcode detected: 0000000000000/.test(all) && nfButtons === 4 ? 'PASS' : 'FAIL', 'fallback buttons: ' + nfButtons);
 
 // 11/13. barcode found via manual entry
 await page.unroute('**/world.openfoodfacts.org/**');

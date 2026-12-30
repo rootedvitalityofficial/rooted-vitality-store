@@ -385,7 +385,7 @@
         : '') + capBanner;
       out.innerHTML =
         banner+
-        '<div class="score-ring"><div class="score-num">'+r.score+'<span style="font-size:1rem;color:var(--muted)">/100</span></div>'+
+        '<div class="score-ring"><div class="score-num">'+(r.state==="incomplete"?'<span aria-label="score withheld until the list is readable">–</span>':r.score)+'<span style="font-size:1rem;color:var(--muted)">/100</span></div>'+
         '<div><strong style="font-family:var(--serif);font-size:1.3rem;color:var(--deep-sage)">'+escapeHtml(r.verdict)+'</strong>'+
         '<p class="muted" style="margin:.2em 0 0">'+(r.state === "incomplete"
           ? 'Edit the text above until the full ingredient list is readable, then scan again.'
@@ -514,26 +514,53 @@
       document.head.appendChild(s);
     }
     const BD_FORMATS=["ean_13","ean_8","upc_a","upc_e","code_128","code_39","qr_code"];
+    /* V3: classify a detection — QR content is NEVER fed to barcode lookup; it gets a safe card */
+    function classifyDetection(rawValue, format){
+      const value=(rawValue||"").trim();
+      const fmt=(format||"").toLowerCase();
+      const looksNumeric=/^[0-9\s-]{6,}$/.test(value);
+      const isQR = fmt.indexOf("qr")>=0 || (!looksNumeric && fmt.indexOf("ean")<0 && fmt.indexOf("upc")<0 && fmt.indexOf("code_")<0);
+      if(isQR) return { type:"qr", value };
+      return { type:"barcode", value:value.replace(/[^0-9]/g,"") };
+    }
+    function renderQrCard(content){
+      if(!prodOut) return;
+      const trimmed=content.slice(0,500);
+      let isUrl=/^https?:\/\//i.test(trimmed), urlHost="", urlPath="";
+      if(isUrl){ try{ const u=new URL(trimmed); urlHost=u.host; urlPath=(u.pathname||"/")+(u.search||""); }catch(e){ isUrl=false; } }
+      prodOut.innerHTML =
+        '<div class="product-card"><div class="product-body">'+
+        '<div style="margin:0 0 8px"><b style="font-size:.95rem">QR code detected</b> <span class="tag tag-manual">not opened automatically</span></div>'+
+        '<p class="muted" style="font-size:.85rem;word-break:break-all">'+escapeHtml(trimmed)+(content.length>500?"…":"")+'</p>'+
+        (isUrl
+          ? '<p class="muted" style="font-size:.82rem">Destination: <b>'+escapeHtml(urlHost)+'</b>'+escapeHtml(urlPath.slice(0,80))+(urlPath.length>80?"…":"")+'</p>'+
+            '<div class="tool-actions"><a class="btn btn-ghost btn-sm" href="'+escapeHtml(trimmed)+'" target="_blank" rel="noopener noreferrer nofollow">Open this link in a new tab</a></div>'+
+            '<p class="muted" style="font-size:.78rem;margin:6px 0 0">Nothing is opened or loaded until you press that button.</p>'
+          : '<p class="muted" style="font-size:.82rem">This QR is not a web link. If it contains a product barcode number, type it into the barcode box below.</p>')+
+        '<p class="scan-note" style="margin-top:10px">QR scanning is separate from product barcodes — a QR is only displayed, and opened only by explicit choice. Only a product barcode number triggers a database lookup.</p>'+
+        '</div></div>';
+      setCamStatus("QR detected — content shown above; nothing was opened automatically.");
+    }
     async function startCam(){
       const v=document.getElementById("cam-video"); if(!v) return;
       if(!window.isSecureContext){ setCamStatus("Camera needs a secure (https) connection — type the barcode number below instead."); return; }
       if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ setCamStatus("Camera not supported here — type the barcode number below."); return; }
       try{
-        camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}});
+        camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}, width:{ideal:1280}, height:{ideal:720}}});
         v.srcObject=camStream; await v.play();
         const snap=document.getElementById("cam-snap"), stop=document.getElementById("cam-stop");
         if(snap) snap.hidden=false; if(stop) stop.hidden=false;
-        setCamStatus("Live scanning — point at a barcode; it decodes automatically.");
+        setCamStatus("Scanning continuously for barcodes (EAN-8/13, UPC-A/E) and QR codes…");
         if(window.BarcodeDetector){
           const bd=new BarcodeDetector({formats:BD_FORMATS});
           let scans=0;
-          camTimer=setInterval(async()=>{ try{ const cs=await bd.detect(v); if(cs&&cs.length){ const c=cs[0].rawValue; stopCam(); lookupBarcode(c); } else if(++scans===10){ setCamStatus("No barcode detected yet — move closer, hold steady, or tap Snap & decode."); } }catch(e){} },450);
+          camTimer=setInterval(async()=>{ try{ const cs=await bd.detect(v); if(cs&&cs.length){ const c=classifyDetection(cs[0].rawValue, cs[0].format); stopCam(); if(c.type==="qr") renderQrCard(c.value); else lookupBarcode(c.value); } else if(++scans===10){ setCamStatus("No code detected yet — move closer, hold steady, or tap Snap & decode."); } }catch(e){} },450);
         } else {
           ensureZXing(()=>{
             if(!window.ZXing){ setCamStatus("Barcode engine unavailable — type the barcode number below."); return; }
             try{
               const reader=new ZXing.BrowserMultiFormatReader();
-              reader.decodeFromVideoElement(v,(res,err,controls)=>{ if(res){ if(controls) controls.stop(); stopCam(); lookupBarcode(res.getText()); } });
+              reader.decodeFromVideoElement(v,(res,err,controls)=>{ if(res){ const c=classifyDetection(res.getText(), ""); if(controls) controls.stop(); stopCam(); if(c.type==="qr") renderQrCard(c.value); else lookupBarcode(c.value); } });
             }catch(e){ setCamStatus("Barcode engine error — type the barcode number below."); }
           });
         }
@@ -550,27 +577,33 @@
       if(!v||!v.videoWidth){ setCamStatus("Start the camera first."); return; }
       c.width=v.videoWidth; c.height=v.videoHeight; c.getContext("2d").drawImage(v,0,0);
       if(window.BarcodeDetector){
-        try{ const cs=await new BarcodeDetector({formats:BD_FORMATS}).detect(c); if(cs&&cs.length){ stopCam(); lookupBarcode(cs[0].rawValue); return; } }catch(e){}
+        try{ const cs=await new BarcodeDetector({formats:BD_FORMATS}).detect(c); if(cs&&cs.length){ const d=classifyDetection(cs[0].rawValue, cs[0].format); stopCam(); if(d.type==="qr") renderQrCard(d.value); else lookupBarcode(d.value); return; } }catch(e){}
       }
       ensureZXing(()=>{
         if(!window.ZXing){ setCamStatus("No barcode in photo — try again or use the barcode box."); return; }
         try{
-          new ZXing.BrowserMultiFormatReader().decodeFromImage(c).then(res=>{ stopCam(); lookupBarcode(res.getText()); })
+          new ZXing.BrowserMultiFormatReader().decodeFromImage(c).then(res=>{ const d=classifyDetection(res.getText(), ""); stopCam(); if(d.type==="qr") renderQrCard(d.value); else lookupBarcode(d.value); })
             .catch(()=>setCamStatus("No barcode found in that photo."));
         }catch(e){ setCamStatus("Decode failed — try again."); }
       });
     }
-    function normalizeProduct(p, code){
+    function normalizeProduct(p, code, matchType){
       const n=p.nutriments||{};
       const g=k=>{ const v=n[k]; return (typeof v==="number")? v : parseFloat(v); };
       const sugar=g("sugars_100g"), sodium=g("sodium_100g"), salt=g("salt_100g");
       const satfat=g("saturated-fat_100g"), energy=g("energy-kcal_100g");
       const servingQ=parseFloat((p.serving_quantity)||"");
+      const lm = p.last_modified_t ? new Date(p.last_modified_t*1000) : null;
       return {
         code, name:p.product_name||"Unknown product", brand:p.brands||"",
         img:p.image_front_url||p.image_url||"",
         ingredients:p.ingredients_text||"",
         additives:(p.additives_tags||[]).map(a=>a.replace(/^en:/,"").toUpperCase()),
+        allergens:(p.allergens_tags||[]).map(a=>a.replace(/^en:/,"").replace(/-/g," ")),
+        markets:(p.countries_tags||[]).slice(0,6).map(a=>a.replace(/^en:/,"").replace(/-/g," ")),
+        manufacturing:(p.manufacturing_places||"").slice(0,120),
+        lastModified: lm ? lm.toISOString().slice(0,10) : "",
+        matchType: matchType||"exact",
         nutri:{ sugar, salt:(salt!=null?salt:(sodium!=null?sodium*2.5:null)), satfat, energy },
         servingQ: isNaN(servingQ)?null:servingQ, servingSize:p.serving_size||""
       };
@@ -582,14 +615,71 @@
       if(type==="satfat") return v<=1.5?"green":v<=5?"amber":"red";
       return null;
     }
-    function lookupBarcode(code){
+    /* V3: unified product lookup — exact GTIN first; name+brand search as the confirmable fallback;
+       a failed lookup never ends the workflow (fallback card) */
+    const OFF_ATTRIBUTION='<p class="scan-note" style="margin-top:10px">Product data: <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a> contributors — <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">ODbL</a> licence. Contains data from Open Food Facts, available under the Open Database License. Only the barcode number or search words are sent; no personal data or photos are ever uploaded.</p>';
+    function renderNotFoundCard(code){
+      if(!prodOut) return;
+      prodOut.innerHTML =
+        '<div class="product-card"><div class="product-body">'+
+        '<div style="margin:0 0 8px"><b style="font-size:.95rem">Barcode detected: '+escapeHtml(code)+'</b></div>'+
+        '<div class="result warn" style="margin:0 0 10px"><p><b>Product not found in the current database.</b> Open Food Facts is community-built — newer and regional products are often missing. This lookup found nothing; it does not say anything about the product itself. Nothing was uploaded anywhere.</p></div>'+
+        '<p style="margin:0 0 6px"><b>Keep going — pick any of these:</b></p>'+
+        '<div class="tool-actions" style="flex-wrap:wrap">'+
+          '<button type="button" class="btn btn-primary btn-sm" id="nf-scanqr">Try a QR code on the pack</button>'+
+          '<button type="button" class="btn btn-ghost btn-sm" id="nf-photo">Photograph the ingredient panel</button>'+
+          '<button type="button" class="btn btn-ghost btn-sm" id="nf-search">Search by product name &amp; brand</button>'+
+          '<button type="button" class="btn btn-ghost btn-sm" id="nf-paste">Paste the ingredient list</button>'+
+        '</div>'+
+        '<div id="nf-searchbox" hidden style="margin-top:10px">'+
+          '<label class="field-label" for="bs-input">Product name and brand (e.g. “tata samosa oats”)</label>'+
+          '<div class="inline"><input type="text" id="bs-input" placeholder="name + brand" /><button type="button" class="btn btn-gold btn-sm" id="bs-go">Search</button></div>'+
+          '<p class="scan-note">Results come from Open Food Facts. A name search is an <b>approximate match</b> — you confirm the product before any analysis.</p>'+
+        '</div>'+ OFF_ATTRIBUTION +'</div></div>';
+      const q=id=>document.getElementById(id);
+      const goSearch=()=>{ q("nf-searchbox").hidden=false; const i=q("bs-input"); if(i) i.focus(); };
+      if(q("nf-scanqr")) q("nf-scanqr").addEventListener("click",()=>{ setCamStatus("Scan mode: point at a QR code on the pack, or use Snap & decode."); startCam(); });
+      if(q("nf-photo")) q("nf-photo").addEventListener("click",()=>{ const b=document.querySelector('.scan-mode[data-mode="ocr"]'); if(b) b.click(); window.scrollTo({top:0,behavior:"smooth"}); });
+      if(q("nf-search")) q("nf-search").addEventListener("click",goSearch);
+      if(q("nf-paste")) q("nf-paste").addEventListener("click",()=>{ const b=document.querySelector('.scan-mode[data-mode="paste"]'); if(b) b.click(); const t=document.getElementById("sage-input"); if(t) t.focus(); });
+      const runSearch=()=>{ const v=(q("bs-input").value||"").trim(); if(v.length<3){ toast("Type at least 3 characters"); return; } searchProductsByName(v); };
+      if(q("bs-go")) q("bs-go").addEventListener("click",runSearch);
+      if(q("bs-input")) q("bs-input").addEventListener("keydown",e=>{ if(e.key==="Enter") runSearch(); });
+      setCamStatus("Camera off");
+    }
+    function searchProductsByName(query){
+      if(prodOut) prodOut.innerHTML='<p class="muted">Searching Open Food Facts for “'+escapeHtml(query)+'”…</p>';
+      setCamStatus("Searching products…");
+      fetch("https://world.openfoodfacts.org/api/v2/search?text="+encodeURIComponent(query)+"&fields=code,product_name,brands,countries_tags&page_size=5")
+        .then(r=>r.json())
+        .then(d=>{
+          const list=((d&&d.products)||[]).filter(p=>p&&p.code);
+          if(!list.length){
+            if(prodOut) prodOut.innerHTML='<div class="result warn"><p><b>No name matches found</b> for “'+escapeHtml(query)+'”. The analysis works from the label text, not from the database — photograph the ingredient panel or paste the list.</p></div>';
+            setCamStatus("Camera off"); return;
+          }
+          const rows=list.map(p=>'<li class="search-hit"><button type="button" class="btn btn-ghost btn-sm hit-btn" data-code="'+escapeHtml(String(p.code))+'">'+escapeHtml((p.product_name||"Unknown product").slice(0,60))+(p.brands?' <span class="muted">· '+escapeHtml(String(p.brands).slice(0,40))+'</span>':'')+'</button></li>').join("");
+          prodOut.innerHTML =
+            '<div class="product-card"><div class="product-body">'+
+            '<div style="margin:0 0 8px"><b style="font-size:.95rem">Approximate matches for “'+escapeHtml(query)+'”</b> <span class="tag tag-manual">approximate matches — confirm before analysis</span></div>'+
+            '<p class="muted" style="font-size:.82rem;margin:0 0 8px">A name search is not an exact product match — open the one you actually have, then confirm.</p>'+
+            '<ul class="flag-list" style="list-style:none">'+rows+'</ul>'+ OFF_ATTRIBUTION +'</div></div>';
+          prodOut.querySelectorAll(".hit-btn").forEach(btn=>btn.addEventListener("click",()=>lookupBarcode(btn.dataset.code,"approximate")));
+          setCamStatus("Camera off");
+        })
+        .catch(()=>{ if(prodOut) prodOut.innerHTML='<div class="result bad"><p>Could not reach Open Food Facts for the search. Check your connection, or paste the ingredient list above.</p></div>'; setCamStatus("Camera off"); });
+    }
+    function lookupBarcode(code, matchType){
       code=(code||"").replace(/[^0-9]/g,"");
-      if(code.length<6){ toast("Enter a valid barcode number"); return; }
+      if(code.length<6 || /[^0-9]/.test(code)){ toast("Enter a valid barcode number (digits only)"); return; }
+      setCamStatus("Barcode detected: "+code);
       // cache-first: local product cache (rv_product_cache) before network
       try{
         const c = JSON.parse(localStorage.getItem("rv_product_cache") || "{}");
         const hit = c[code];
-        if(hit && hit.p && (Date.now() - (hit.t||0) < 30*24*3600*1000)){
+        /* name-search picks are context-dependent (approximate) — never served from cache,
+           and never written to cache, so a stale match-type can't mislabel a later scan */
+        if(hit && hit.p && matchType!=="approximate" && (Date.now() - (hit.t||0) < 30*24*3600*1000)){
           if(prodOut) prodOut.innerHTML = '<p class="muted">Loaded from your on-device cache…</p>';
           renderProduct(hit.p);
           setCamStatus("Camera off");
@@ -597,31 +687,40 @@
         }
       }catch(e){}
       if(prodOut) prodOut.innerHTML='<p class="muted">Looking up real product data from Open Food Facts…</p>';
-      setCamStatus("Looking up product…");
+      setCamStatus("Looking up product "+code+"…");
       fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json")
         .then(r=>r.json())
         .then(d=>{
           const p=d.product;
           if(!p || d.status!==1){
-            if(prodOut) prodOut.innerHTML='<div class="result warn"><p><b>Open Food Facts has no record for barcode '+escapeHtml(code)+'</b> — it is a community-built database, so newer or regional products are often missing. This lookup found nothing; it does not say anything about the product itself. You can paste the ingredient list above instead — nothing was uploaded anywhere.</p></div>';
+            renderNotFoundCard(code);
             setCamStatus("Camera off"); return;
           }
-          const norm = normalizeProduct(p,code);
+          const norm = normalizeProduct(p,code,matchType||"exact");
           renderProduct(norm);
           try{
-            const c = JSON.parse(localStorage.getItem("rv_product_cache") || "{}");
-            c[code] = {p:norm, t:Date.now()};
-            const keys = Object.keys(c);
-            if(keys.length > 60) keys.slice(0, keys.length-60).forEach(k=>delete c[k]);
-            localStorage.setItem("rv_product_cache", JSON.stringify(c));
+            if(matchType!=="approximate"){
+              const c = JSON.parse(localStorage.getItem("rv_product_cache") || "{}");
+              c[code] = {p:norm, t:Date.now()};
+              const keys = Object.keys(c);
+              if(keys.length > 60) keys.slice(0, keys.length-60).forEach(k=>delete c[k]);
+              localStorage.setItem("rv_product_cache", JSON.stringify(c));
+            }
           }catch(e){}
           setCamStatus("Camera off");
         })
-        .catch(e=>{ if(prodOut) prodOut.innerHTML='<div class="result bad"><p>Could not reach Open Food Facts. Check your connection, or paste the ingredient list above.</p></div>'; setCamStatus("Camera off"); });
+        .catch(e=>{ if(prodOut) prodOut.innerHTML='<div class="result bad"><p>Could not reach Open Food Facts. Check your connection — or use the fallbacks: photograph the ingredient panel, or paste the ingredient list. No photo or personal data is ever uploaded.</p></div>'; setCamStatus("Camera off"); });
     }
     function renderProduct(prod){
       const sage=analyzeText(prod.ingredients);
       const N=prod.nutri;
+      const metaBits=[];
+      if(prod.matchType==="approximate") metaBits.push('<span class="tag tag-manual">approximate match — please confirm</span>');
+      else metaBits.push('<span class="tag tag-ok">exact barcode match</span>');
+      if(prod.lastModified) metaBits.push('<span class="muted" style="font-size:.78rem">product data last updated '+escapeHtml(prod.lastModified)+'</span>');
+      const marketTxt = prod.markets && prod.markets.length ? 'Markets where listed: '+escapeHtml(prod.markets.join(", ")) : "";
+      const mfgTxt = prod.manufacturing ? 'Manufacturing place (as declared in the data): '+escapeHtml(prod.manufacturing) : "";
+      const allergenTxt = prod.allergens && prod.allergens.length ? 'Declared allergens (from the product data): '+escapeHtml(prod.allergens.join(", ")) : "";
       const rows=[["Sugars",N.sugar,50,"sugar"],["Salt",N.salt,2.3,"salt"],["Saturated fat",N.satfat,20,"satfat"]];
       const trafficRows = rows.map(([label,val,dv,type])=>{
         const r=rag(val,type);
@@ -642,8 +741,12 @@
             '<div class="pmeta"><h3>'+escapeHtml(prod.name)+'</h3><p>'+(prod.brand?escapeHtml(prod.brand)+' · ':'')+'barcode '+escapeHtml(prod.code)+'</p></div>'+
           '</div>'+
           '<div class="product-body">'+
+            '<div style="margin:0 0 8px">'+metaBits.join(' · ')+'</div>'+
+            (allergenTxt?'<p class="scan-note" style="margin:0 0 6px">'+allergenTxt+'</p>':'')+
+            (marketTxt?'<p class="scan-note" style="margin:0 0 6px">'+marketTxt+'</p>':'')+
+            (mfgTxt?'<p class="scan-note" style="margin:0 0 6px">'+mfgTxt+'</p>':'')+
             (prod.ingredients? '<p class="muted" style="font-size:.85rem"><b>Ingredients:</b> '+escapeHtml(prod.ingredients.slice(0,300))+(prod.ingredients.length>300?'…':'')+'</p>' : '')+
-            '<div style="margin:10px 0 4px"><b style="font-size:.95rem">Clean-label read</b> <span class="tag tag-'+sage.cls+'">'+sage.score+'/100 · '+sage.verdict+'</span></div>'+
+            '<div style="margin:10px 0 4px"><b style="font-size:.95rem">Clean-label read</b> <span class="tag tag-'+sage.cls+'">'+(sage.state==="incomplete"?'<span aria-label="score withheld until the full list is readable">–</span>':sage.score)+'/100 · '+sage.verdict+'</span></div>'+
             '<ul class="flag-list">'+sageFlagsHTML(sage.found)+'</ul>'+
             '<div style="margin-top:14px"><b style="font-size:.95rem">Nutrition vs. Daily Values</b>'+
               '<div class="traffic">'+trafficRows+'</div>'+
@@ -651,17 +754,18 @@
             '</div>'+ addChips+
             '<div class="tool-actions"><button class="btn btn-gold btn-sm" id="prod-compare">Add to compare</button>'+
               '<button class="btn btn-ghost btn-sm" id="prod-share">Share</button></div>'+
+            OFF_ATTRIBUTION+
           '</div>'+
         '</div>';
       document.getElementById("prod-compare").addEventListener("click",()=>addToCompare(prod,sage));
       document.getElementById("prod-share").addEventListener("click",()=>{
-        const txt=SITE_CONFIG.brandName+" · "+prod.name+" → clean-label "+sage.score+"/100. Scan your food at "+SITE_CONFIG.domain;
+        const txt=SITE_CONFIG.brandName+" · "+prod.name+" → clean-label "+(sage.state==="incomplete"?"score pending — full ingredient list needed":sage.score+"/100")+". Scan your food at "+SITE_CONFIG.domain;
         shareCard("Label scan", txt);
       });
     }
     function addToCompare(prod,sage){
       if(compareList.some(c=>c.code===prod.code)){ toast("Already in compare"); return; }
-      compareList.push({code:prod.code,name:prod.name,brand:prod.brand,score:sage.score,
+      compareList.push({code:prod.code,name:prod.name,brand:prod.brand,score:sage.state==="incomplete"?null:sage.score,
         sugar:prod.nutri.sugar,salt:prod.nutri.salt,satfat:prod.nutri.satfat,energy:prod.nutri.energy});
       renderCompare();
       if(cmpTray) cmpTray.hidden=false;
@@ -781,6 +885,8 @@
         setBtn("ocr-capture", !!live);
         setBtn("ocr-stop", !!live);
         setBtn("ocr-retake", !!captured && !live);
+        const cb = document.getElementById("ocr-capture");
+        if(cb) cb.disabled = !live;
       }
       function stopOcrCam(msg){
         if(ocrStream){ ocrStream.getTracks().forEach(t=>t.stop()); ocrStream = null; }
@@ -873,16 +979,18 @@
         const sx = img.width / canvas.width, sy = img.height / canvas.height;
         const ix = crop.x * sx, iy = crop.y * sy, iw = crop.w * sx, ih = crop.h * sy;
         const c = document.createElement("canvas");
-        const s = 2; // upscale small crops for OCR accuracy
+        /* V3: dynamic upscale — small real-device frames need ~1000px on the long side */
+        const s = Math.max(2, Math.min(4, 1000 / Math.max(iw, ih)));
         c.width = Math.max(1, Math.round(iw * s)); c.height = Math.max(1, Math.round(ih * s));
         const cx = c.getContext("2d");
+        cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = "high";
         cx.drawImage(img, ix, iy, iw, ih, 0, 0, c.width, c.height);
         // grayscale + contrast (SSOT §6 preprocessing)
         const d = cx.getImageData(0,0,c.width,c.height);
         const px = d.data;
         for(let i=0;i<px.length;i+=4){
           let g = 0.299*px[i] + 0.587*px[i+1] + 0.114*px[i+2];
-          g = (g - 128) * 1.6 + 128;               // contrast
+          g = (g - 128) * (contrastBoost?2.2:1.6) + 128;   // contrast (toggleable for glare/shadow)
           g = g < 0 ? 0 : g > 255 ? 255 : g;        // clamp
           px[i] = px[i+1] = px[i+2] = g;
         }
@@ -898,6 +1006,30 @@
           s.onerror = ()=>res(false);
           document.head.appendChild(s);
         });
+      }
+      let ocrWorker = null, contrastBoost = false;
+      async function getOcrWorker(){
+        if(ocrWorker) return ocrWorker;
+        if(window.Tesseract.createWorker){
+          ocrWorker = await window.Tesseract.createWorker("eng", 1, {
+            logger: m=>{ if(m.status==="recognizing text") setStatus("Reading text… "+Math.round((m.progress||0)*100)+"%"); }
+          });
+          await ocrWorker.setParameters({ tessedit_pageseg_mode: "6" }); /* single uniform text block */
+          return ocrWorker;
+        }
+        return null;
+      }
+      function rotateImage90(dir){
+        const c = document.createElement("canvas");
+        c.width = img.height; c.height = img.width;
+        const cx = c.getContext("2d");
+        cx.translate(c.width/2, c.height/2);
+        cx.rotate((dir>0?1:-1)*Math.PI/2);
+        cx.drawImage(img, -img.width/2, -img.height/2);
+        img = c; ocrDone = false; lastConf = null;
+        if(confirmBox) confirmBox.hidden = true;
+        stage.hidden = false; fitCanvas();
+        setStatus("Rotated. Adjust the crop if needed, then tap “Crop & read text”.");
       }
       function extractIngredients(t){
         t = (t||"").replace(/\r/g,"");
@@ -915,22 +1047,39 @@
         setStatus("Reading text… (0%)");
         try{
           const pre = preprocessCrop();
-          const res = await window.Tesseract.recognize(pre, "eng", {
+          let res = null;
+          const worker = await getOcrWorker().catch(()=>null);
+          if(worker) res = await worker.recognize(pre);
+          else res = await window.Tesseract.recognize(pre, "eng", {
             logger: m=>{ if(m.status==="recognizing text") setStatus("Reading text… "+Math.round((m.progress||0)*100)+"%"); }
           });
           const conf = res && res.data ? res.data.confidence : 0;
           const ex = extractIngredients(res && res.data ? res.data.text : "");
-          if(!ex.text){ setStatus("No readable text in that crop — retake with better light or paste the text."); return; }
+          if(!ex.text){ setStatus("No readable text in that crop — retake with better light, rotate the image, boost contrast, or paste the text."); return; }
           lastConf = ex.foundKeyword ? conf : Math.min(conf, 59); // no "Ingredients:" anchor → cap confidence, forces review
           if(textarea){ textarea.value = ex.text; }
           if(confirmBox) confirmBox.hidden = false;
           ocrDone = false;
-          setStatus("Scanned at "+Math.round(lastConf)+"% confidence. Confirm or edit the text below, then tap Analyze.");
+          const words = (res && res.data && res.data.words) || [];
+          const lowWords = words.filter(w=>w && (w.confidence||100) < 60 && (w.text||"").trim().length>1).map(w=>w.text).slice(0,6);
+          setStatus("Scanned at "+Math.round(lastConf)+"% confidence."
+            + (lastConf<70 ? " That is too low to verify the list — the text below is unverified. Fix it by hand, or retake sharper: rotate if the pack was sideways, boost contrast against glare." : " Uncertain characters may appear — fix anything wrong below.")
+            + (lowWords.length ? " Double-check these words: “"+lowWords.join("”, “")+"”." : ""));
           if(confirmBox) confirmBox.scrollIntoView({behavior:"smooth", block:"center"});
         }catch(e){
-          setStatus("OCR failed on this image — try another photo or paste the text.");
+          setStatus("OCR failed on this image — try Retake, rotate the image, boost contrast, or paste the text.");
         }
       });
+      const rotBtn = document.getElementById("ocr-rotate");
+      if(rotBtn) rotBtn.addEventListener("click", ()=>{ if(img) rotateImage90(1); });
+      const conBtn = document.getElementById("ocr-contrast");
+      if(conBtn) conBtn.addEventListener("click", ()=>{
+        contrastBoost = !contrastBoost;
+        conBtn.textContent = contrastBoost ? "Contrast: strong ✓" : "Contrast: boost (for glare)";
+        setStatus(contrastBoost ? "Strong contrast will be applied on the next OCR run — useful against glare and faint print." : "Standard contrast will be applied on the next OCR run.");
+      });
+      const rerunBtn = document.getElementById("ocr-rerun");
+      if(rerunBtn) rerunBtn.addEventListener("click", ()=>{ if(runBtn && !runBtn.hidden) runBtn.click(); });
       if(analyzeBtn) analyzeBtn.addEventListener("click", ()=>{
         const val = (textarea && textarea.value || "").trim();
         if(val.length < 4){ toast("Confirm or type the ingredient text first"); return; }

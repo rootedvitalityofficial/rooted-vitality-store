@@ -593,6 +593,43 @@ try {
     && /Recognised: <b>/.test(toolsSrc)
     && /not found in our reference database/.test(toolsSrc)
     && /Next steps:/.test(toolsSrc));
+  ck('S24 V3: QR safety — detections classified; QR never reaches barcode lookup; explicit-opener only, noopener+noreferrer; no window.open anywhere',
+    /function classifyDetection/.test(toolsSrc)
+    && /if\(c\.type==="qr"\) renderQrCard\(c\.value\)/.test(toolsSrc)
+    && !/lookupBarcode\(cs\[0\]\.rawValue\)/.test(toolsSrc)
+    && /rel="noopener noreferrer nofollow"/.test(toolsSrc)
+    && !/window\.open\(/.test(toolsSrc)
+    && /Nothing is opened or loaded until you press that button/.test(toolsSrc));
+  ck('S25 V3: unified lookup — name+brand search (approximate, confirm-first), not-found fallback card with 4 actions, ODbL attribution',
+    /function searchProductsByName/.test(toolsSrc)
+    && /api\/v2\/search\?text=/.test(toolsSrc)
+    && /approximate match/.test(toolsSrc)
+    && /id="nf-scanqr"/.test(toolsSrc) && /id="nf-photo"/.test(toolsSrc) && /id="nf-search"/.test(toolsSrc) && /id="nf-paste"/.test(toolsSrc)
+    && /Open Food Facts/.test(toolsSrc) && /Open Database License/.test(toolsSrc)
+    && /world\.openfoodfacts\.org\/"/.test(toolsSrc));
+  ck('S26 V3: incomplete input never shows a numeric score ("–" with aria label)',
+    /incomplete"\?'<span aria-label="score withheld/.test(toolsSrc));
+  ck('S27 V3: product metadata — allergens, markets, manufacturing, last-updated, match type; no barcode-prefix country inference',
+    /allergens:\(p\.allergens_tags/.test(toolsSrc)
+    && /markets:\(p\.countries_tags/.test(toolsSrc)
+    && /manufacturing:\(p\.manufacturing_places/.test(toolsSrc)
+    && /last_modified_t/.test(toolsSrc)
+    && /exact barcode match/.test(toolsSrc)
+    && !/prefix/.test(toolsSrc));
+  ck('S28 V3: external requests audit — only OFF API endpoints fetched; no image data ever uploaded; OCR/camera stay local',
+    (() => { const urls = [...toolsSrc.matchAll(/fetch\("([^"]+)/g)].map(m => m[1]);
+      const ext = urls.filter(u => /^https?:\/\//.test(u));
+      return urls.length === 3 && ext.length === 2
+        && ext.every(u => u.indexOf('https://world.openfoodfacts.org/') === 0)
+        && !/fetch\([^)]*toDataURL/.test(toolsSrc)
+        && /no personal data or photos are ever uploaded/.test(toolsSrc); })());
+  ck('S29 V3: OCR quality controls — dynamic upscale, PSM 6 block mode, rotate, contrast toggle, re-run, low-confidence word flags',
+    /1000 \/ Math\.max\(iw, ih\)/.test(toolsSrc)
+    && /tessedit_pageseg_mode: "6"/.test(toolsSrc)
+    && /function rotateImage90/.test(toolsSrc)
+    && /contrastBoost\?2\.2:1\.6/.test(toolsSrc)
+    && /Double-check these words/.test(toolsSrc)
+    && /getElementById\("ocr-rotate"\)/.test(toolsSrc) && /getElementById\("ocr-contrast"\)/.test(toolsSrc) && /getElementById\("ocr-rerun"\)/.test(toolsSrc));
   console.log('scanner-core: DB entries=' + S.DB.length + ' (extracted OK)');
 } catch (e) {
   fail++; failures.push('SCANNER CORE: ' + (e && e.message));

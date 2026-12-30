@@ -1,6 +1,6 @@
 // Rooted Vitality Co. — lightweight service worker (app-shell + runtime cache).
 // Hand-rolled so the build stays dependency-free and never blocks on a network call.
-const CACHE = 'rooted-vitality-v3';
+const CACHE = 'rooted-vitality-v4';
 const SHELL = [
   '/',
   '/assets/css/styles.css',
