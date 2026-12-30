@@ -93,6 +93,22 @@ const qr2 = await page.textContent('#product-result');
 const qr2Anchor = await page.evaluate(() => !!document.querySelector('#product-result a'));
 rec('qr-text-not-a-link', /This QR is not a web link/.test(qr2) && !qr2Anchor ? 'PASS' : 'FAIL');
 
+// ---------- 2b. QR safety: attribute-injection payload must stay inert (challenge C7) ----------
+await gotoScanner();
+await page.evaluate(camInit);
+await page.evaluate(bdInit, [{ rawValue: 'https://x.example/" onmouseover="alert(1)" data-x="<img src=x onerror=alert(1)>"', format: 'qr_code' }]);
+await page.click('button[data-mode="camera"]');
+await page.click('#cam-start');
+await page.waitForFunction(() => /QR code detected/.test((document.getElementById('product-result') || {}).textContent || ''), null, { timeout: 10000 });
+const inj = await page.evaluate(() => ({
+  anchors: document.querySelectorAll('#product-result a').length,
+  injected: document.querySelectorAll('#product-result img, #product-result script').length,
+  href: (document.querySelector('#product-result a') || {}).getAttribute ? document.querySelector('#product-result a').getAttribute('href') : ''
+}));
+rec('qr-injection-neutralised',
+  inj.anchors === 1 && inj.injected === 0 && inj.href.indexOf('onmouseover') !== -1 ? 'PASS' : 'FAIL',
+  `anchors=${inj.anchors} injected=${inj.injected}`);
+
 // ---------- 3. barcode detection normalises to digits and hits the GTIN API ----------
 await gotoScanner();
 await page.evaluate(camInit);

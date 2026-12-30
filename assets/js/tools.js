@@ -385,7 +385,7 @@
         : '') + capBanner;
       out.innerHTML =
         banner+
-        '<div class="score-ring"><div class="score-num">'+(r.state==="incomplete"?'<span aria-label="score withheld until the list is readable">–</span>':r.score)+'<span style="font-size:1rem;color:var(--muted)">/100</span></div>'+
+        '<div class="score-ring"><div class="score-num">'+(r.state==="incomplete"?'<span role="img" aria-label="score withheld until the list is readable">–</span>':r.score)+'<span style="font-size:1rem;color:var(--muted)">/100</span></div>'+
         '<div><strong style="font-family:var(--serif);font-size:1.3rem;color:var(--deep-sage)">'+escapeHtml(r.verdict)+'</strong>'+
         '<p class="muted" style="margin:.2em 0 0">'+(r.state === "incomplete"
           ? 'Edit the text above until the full ingredient list is readable, then scan again.'
@@ -541,6 +541,23 @@
         '</div></div>';
       setCamStatus("QR detected — content shown above; nothing was opened automatically.");
     }
+    /* V3-challenge fix (C2): on the ZXing fallback path the format is unknown —
+       a numeric read could be a barcode OR a QR encoding one. Never auto-lookup;
+       show the number and let the user decide with one explicit button. */
+    function renderNumericConfirmCard(value){
+      if(!prodOut) return;
+      prodOut.innerHTML =
+        '<div class="product-card"><div class="product-body">'+
+        '<div style="margin:0 0 8px"><b style="font-size:.95rem">Code read: '+escapeHtml(value)+'</b></div>'+
+        '<p class="muted" style="font-size:.85rem;margin:0 0 8px">This camera path cannot tell whether that number came from a product barcode or from a QR that encodes one — so nothing was looked up automatically.</p>'+
+        '<div class="tool-actions"><button type="button" class="btn btn-primary btn-sm" id="nc-lookup">Look up this barcode number</button></div>'+
+        '<p class="scan-note" style="margin-top:8px">Only when you press the button is the number sent to Open Food Facts.</p>'+
+        OFF_ATTRIBUTION+
+        '</div></div>';
+      const b=document.getElementById("nc-lookup");
+      if(b) b.addEventListener("click",()=>lookupBarcode(value));
+      setCamStatus("Code read — choose “Look up this barcode number”, or keep scanning.");
+    }
     async function startCam(){
       const v=document.getElementById("cam-video"); if(!v) return;
       if(!window.isSecureContext){ setCamStatus("Camera needs a secure (https) connection — type the barcode number below instead."); return; }
@@ -560,7 +577,7 @@
             if(!window.ZXing){ setCamStatus("Barcode engine unavailable — type the barcode number below."); return; }
             try{
               const reader=new ZXing.BrowserMultiFormatReader();
-              reader.decodeFromVideoElement(v,(res,err,controls)=>{ if(res){ const c=classifyDetection(res.getText(), ""); if(controls) controls.stop(); stopCam(); if(c.type==="qr") renderQrCard(c.value); else lookupBarcode(c.value); } });
+              reader.decodeFromVideoElement(v,(res,err,controls)=>{ if(res){ const c=classifyDetection(res.getText(), ""); if(controls) controls.stop(); stopCam(); if(c.type==="qr") renderQrCard(c.value); else renderNumericConfirmCard(c.value); } });
             }catch(e){ setCamStatus("Barcode engine error — type the barcode number below."); }
           });
         }
@@ -582,7 +599,7 @@
       ensureZXing(()=>{
         if(!window.ZXing){ setCamStatus("No barcode in photo — try again or use the barcode box."); return; }
         try{
-          new ZXing.BrowserMultiFormatReader().decodeFromImage(c).then(res=>{ const d=classifyDetection(res.getText(), ""); stopCam(); if(d.type==="qr") renderQrCard(d.value); else lookupBarcode(d.value); })
+          new ZXing.BrowserMultiFormatReader().decodeFromImage(c).then(res=>{ const d=classifyDetection(res.getText(), ""); stopCam(); if(d.type==="qr") renderQrCard(d.value); else renderNumericConfirmCard(d.value); })
             .catch(()=>setCamStatus("No barcode found in that photo."));
         }catch(e){ setCamStatus("Decode failed — try again."); }
       });
@@ -746,7 +763,7 @@
             (marketTxt?'<p class="scan-note" style="margin:0 0 6px">'+marketTxt+'</p>':'')+
             (mfgTxt?'<p class="scan-note" style="margin:0 0 6px">'+mfgTxt+'</p>':'')+
             (prod.ingredients? '<p class="muted" style="font-size:.85rem"><b>Ingredients:</b> '+escapeHtml(prod.ingredients.slice(0,300))+(prod.ingredients.length>300?'…':'')+'</p>' : '')+
-            '<div style="margin:10px 0 4px"><b style="font-size:.95rem">Clean-label read</b> <span class="tag tag-'+sage.cls+'">'+(sage.state==="incomplete"?'<span aria-label="score withheld until the full list is readable">–</span>':sage.score)+'/100 · '+sage.verdict+'</span></div>'+
+            '<div style="margin:10px 0 4px"><b style="font-size:.95rem">Clean-label read</b> <span class="tag tag-'+sage.cls+'">'+(sage.state==="incomplete"?'<span role="img" aria-label="score withheld until the full list is readable">–</span>':sage.score)+'/100 · '+sage.verdict+'</span></div>'+
             '<ul class="flag-list">'+sageFlagsHTML(sage.found)+'</ul>'+
             '<div style="margin-top:14px"><b style="font-size:.95rem">Nutrition vs. Daily Values</b>'+
               '<div class="traffic">'+trafficRows+'</div>'+
@@ -903,7 +920,7 @@
         syncCamButtons(false, true); setBtn("ocr-start", false);
         try{
           ocrStream = await navigator.mediaDevices.getUserMedia({
-            video:{ facingMode:{ ideal:"environment" }, width:{ ideal:1280 }, height:{ ideal:720 } },
+            video:{ facingMode:{ ideal:"environment" }, width:{ ideal:1600 }, height:{ ideal:1200 } },
             audio:false
           });
           const tracks = ocrStream.getVideoTracks();

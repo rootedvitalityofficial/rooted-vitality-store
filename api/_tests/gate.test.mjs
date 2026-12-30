@@ -599,7 +599,10 @@ try {
     && !/lookupBarcode\(cs\[0\]\.rawValue\)/.test(toolsSrc)
     && /rel="noopener noreferrer nofollow"/.test(toolsSrc)
     && !/window\.open\(/.test(toolsSrc)
-    && /Nothing is opened or loaded until you press that button/.test(toolsSrc));
+    && /Nothing is opened or loaded until you press that button/.test(toolsSrc)
+    && !/lookupBarcode\(res\.getText\(\)\)/.test(toolsSrc)
+    && /function renderNumericConfirmCard/.test(toolsSrc)
+    && /nothing was looked up automatically/.test(toolsSrc));
   ck('S25 V3: unified lookup — name+brand search (approximate, confirm-first), not-found fallback card with 4 actions, ODbL attribution',
     /function searchProductsByName/.test(toolsSrc)
     && /api\/v2\/search\?text=/.test(toolsSrc)
@@ -608,7 +611,7 @@ try {
     && /Open Food Facts/.test(toolsSrc) && /Open Database License/.test(toolsSrc)
     && /world\.openfoodfacts\.org\/"/.test(toolsSrc));
   ck('S26 V3: incomplete input never shows a numeric score ("–" with aria label)',
-    /incomplete"\?'<span aria-label="score withheld/.test(toolsSrc));
+    /incomplete"\?'<span role="img" aria-label="score withheld/.test(toolsSrc));
   ck('S27 V3: product metadata — allergens, markets, manufacturing, last-updated, match type; no barcode-prefix country inference',
     /allergens:\(p\.allergens_tags/.test(toolsSrc)
     && /markets:\(p\.countries_tags/.test(toolsSrc)
@@ -630,6 +633,12 @@ try {
     && /contrastBoost\?2\.2:1\.6/.test(toolsSrc)
     && /Double-check these words/.test(toolsSrc)
     && /getElementById\("ocr-rotate"\)/.test(toolsSrc) && /getElementById\("ocr-contrast"\)/.test(toolsSrc) && /getElementById\("ocr-rerun"\)/.test(toolsSrc));
+  ck('S30 V3 challenge-hardening: escapeHtml escapes quotes; OCR capture 1600 ideal; withheld-score spans carry role="img"; ZXing numeric reads get an explicit confirm card',
+    /&quot;/.test(toolsSrc) && /&#39;/.test(toolsSrc)
+    && /width:\{ ideal:1600 \}/.test(toolsSrc)
+    && (toolsSrc.match(/role="img" aria-label="score withheld/g)||[]).length === 2
+    && (toolsSrc.match(/renderNumericConfirmCard\(/g)||[]).length >= 3
+    && /Look up this barcode number/.test(toolsSrc));
   console.log('scanner-core: DB entries=' + S.DB.length + ' (extracted OK)');
 } catch (e) {
   fail++; failures.push('SCANNER CORE: ' + (e && e.message));
