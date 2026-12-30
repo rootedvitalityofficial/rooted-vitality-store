@@ -92,7 +92,90 @@
     ["spirulina","ok","Nutrient-dense algae."],
     ["probiotic","ok","Live cultures support the gut."],
     ["fibre","ok","Dietary fibre is gut-friendly."],
-    ["fiber","ok","Dietary fibre is gut-friendly."]
+    ["fiber","ok","Dietary fibre is gut-friendly."],
+    /* --- v1.1 common-ingredient additions (2026-12-30) ---
+       Sources: FSSAI LABeller / Food Safety and Standards (Food Products Standards & Food Additives)
+       Regulations ingredient nomenclature; FDA CFR Title 21 ingredient lists; WHO Guideline:
+       Sugars intake for adults and children (2015) for added-sugar framing; Codex Alimentarius
+       commodity names. Neutral educational descriptions only — a recognised ingredient is not
+       automatically healthy, and an unknown ingredient is not automatically harmful.
+       Each entry reviewed by RV Agent on 2026-12-30; re-review due with DB v1.2. */
+    ["water","ok","Water used in the product; carries no reference flag."],
+    ["salt","ok","Table salt; exact sodium content shows on the nutrition panel."],
+    ["sea salt","ok","Mineral salt; nutritionally similar to table salt."],
+    ["black salt","ok","Kala namak; a mineral salt used in Indian snacks."],
+    ["sugar","warn","Added sugar; WHO guidance advises limiting free sugars intake."],
+    ["brown sugar","warn","Added sugar; nutritionally similar to white sugar."],
+    ["jaggery","warn","Traditional cane sugar; still counts toward added-sugar intake."],
+    ["honey","warn","Natural syrup; still counts toward added-sugar intake in guidance."],
+    ["wheat flour","ok","Milled wheat; the base flour for most baked goods."],
+    ["whole wheat flour","ok","Whole-grain wheat flour; retains the bran and germ."],
+    ["maida","warn","Refined wheat flour; the fibre-rich bran and germ are removed in milling."],
+    ["rice","ok","Milled rice; a staple grain."],
+    ["brown rice","ok","Whole-grain rice; retains the bran layer."],
+    ["rice flour","ok","Flour milled from rice; naturally gluten-free grain."],
+    ["oats","ok","Whole-grain oats; a source of soluble fibre."],
+    ["rolled oats","ok","Steamed and flattened whole oats."],
+    ["millet","ok","Small-seeded grain; commonly pearl millet (bajra)."],
+    ["sorghum","ok","Whole grain; commonly called jowar."],
+    ["finger millet","ok","Whole grain; commonly called ragi."],
+    ["quinoa","ok","Pseudocereal grain; cooked and used like a grain."],
+    ["buckwheat","ok","Pseudocereal grain; despite the name it is not related to wheat."],
+    ["milk","ok","Dairy base; contains lactose and milk proteins."],
+    ["milk powder","ok","Dehydrated milk solids."],
+    ["butter","ok","Dairy fat; saturated fat appears on the nutrition panel."],
+    ["ghee","ok","Clarified butter fat; saturated fat appears on the nutrition panel."],
+    ["egg","ok","Whole egg; a major allergen declared on labels."],
+    ["lentils","ok","Pulses; a plant source of protein and fibre."],
+    ["chana dal","ok","Split chickpea lentil; a pulse."],
+    ["toor dal","ok","Split pigeon peas; a pulse."],
+    ["moong dal","ok","Split mung beans; a pulse."],
+    ["urad dal","ok","Split black gram; a pulse."],
+    ["chickpea flour","ok","Ground chickpeas; also called besan or gram flour."],
+    ["besan","ok","Ground chickpeas; also called chickpea or gram flour."],
+    ["peanut","ok","Legume; a major allergen declared on labels."],
+    ["almond","ok","Tree nut; an allergen declared on labels."],
+    ["almonds","ok","Tree nut; an allergen declared on labels."],
+    ["cashew","ok","Tree nut; an allergen declared on labels."],
+    ["cashews","ok","Tree nut; an allergen declared on labels."],
+    ["sesame","ok","Seed; an allergen declared on labels."],
+    ["tahini","ok","Sesame seed paste."],
+    ["mustard","ok","Spice and condiment; declared as an allergen on some labels."],
+    ["turmeric","ok","Spice; gives curries their yellow colour."],
+    ["cumin","ok","Spice; earthy flavour."],
+    ["coriander","ok","Spice or herb; seed and leaf are both used."],
+    ["red chilli","ok","Spice; the heat source in many blends."],
+    ["chilli","ok","Spice; the heat source in many blends."],
+    ["chili","ok","Spice; the heat source in many blends."],
+    ["black pepper","ok","Spice; pungent seasoning."],
+    ["cinnamon","ok","Spice; warm aroma."],
+    ["cardamom","ok","Spice; aromatic."],
+    ["clove","ok","Spice; aromatic."],
+    ["ginger","ok","Rhizome spice; used fresh, dried, or as powder."],
+    ["garlic","ok","Bulb seasoning; often dried as powder."],
+    ["onion","ok","Bulb vegetable; often dried as powder."],
+    ["tomato","ok","Fruit used as a vegetable; often concentrated into paste."],
+    ["potato","ok","Tuber; a starch base for many snacks."],
+    ["spinach","ok","Leafy green vegetable."],
+    ["banana","ok","Fruit; often dried into chips or powder."],
+    ["apple","ok","Fresh fruit; contributes natural sugars and fibre."],
+    ["mango","ok","Fruit; often dried into powder (amchur)."],
+    ["tamarind","ok","Sour fruit pulp used as an acidulant."],
+    ["coconut","ok","Tree nut declared in some regions; oil, milk, and solids are all used."],
+    ["vinegar","ok","Fermented acidulant."],
+    ["citric acid","ok","Acidulant; occurs in citrus and is made by fermentation."],
+    ["lactic acid","ok","Acidulant; produced by fermentation."],
+    ["baking powder","ok","Leavening; raises baked goods."],
+    ["baking soda","ok","Leavening; raises baked goods."],
+    ["yeast","ok","Leavening; ferments dough."],
+    ["vanilla","ok","Flavouring from vanilla pods."],
+    ["coffee","ok","Seed brew; contains caffeine."],
+    ["tea","ok","Leaf brew; contains caffeine."],
+    ["cocoa","ok","Seed solids; the bitter base of chocolate."],
+    ["tapioca","ok","Cassava starch."],
+    ["corn starch","ok","Maize starch; a thickener."],
+    ["cornflour","ok","Maize starch; a thickener (UK and India naming)."],
+    ["agar","ok","Seaweed gelling agent."]
   ];
 
   /* ---------------- Sage Scanner ---------------- */
@@ -235,9 +318,10 @@
       if(unknown.length > 0 && !issue) score = Math.min(score, 79); /* honest ceiling: unrecognized terms can never read as a strong pass */
       const totalTerms = terms.length;
       const knownCount = totalTerms - unknown.length;
+      const aliasOnlyMatch = found.some(f=>f.src==="alias");
       let state;
       if(issue) state = "incomplete";
-      else if(totalTerms > 0 && unknown.length === 0 && score >= 80) state = "green";
+      else if(totalTerms > 0 && unknown.length === 0 && !aliasOnlyMatch && score >= 80) state = "green";
       else if(score >= 50) state = "yellow";
       else state = "red";
       let verdict = STATE4[state].verdict;
@@ -245,6 +329,9 @@
         verdict = found.length
           ? "Yellow — Flagged items matched, and some ingredients are not in our reference database"
           : "Yellow — No known flags matched, and some ingredients are not in our reference database";
+      }
+      if(state === "yellow" && aliasOnlyMatch && unknown.length === 0){
+        verdict = "Yellow — Flagged / Swap Suggested (one match came from our registry alias index, not the core database)";
       }
       const order = {bad:0, warn:1, ok:2};
       found.sort((a,b)=>order[a.sev]-order[b.sev]);
@@ -263,6 +350,26 @@
     function sageFlagsHTML(found){
       if(!found.length) return '<li><span>No flagged ingredients matched our database.</span><span class="tag tag-ok">good</span></li>';
       return found.map(f=>'<li><span>'+escapeHtml(f.name)+'<br><span class="muted" style="font-size:.82rem">'+escapeHtml(f.note)+'</span></span><span class="tag tag-'+f.sev+'">'+(f.sev==="bad"?"avoid":f.sev==="warn"?"limit":"good")+'</span></li>').join("");
+    }
+    /* v2: customer-useful breakdown — what was recognised, flagged, unknown, coverage, next steps */
+    function sageSummaryHTML(r){
+      const flagged = r.found.filter(f=>f.sev!=="ok").length;
+      let lis = '';
+      lis += '<li>Recognised: <b>'+r.known+' of '+r.terms+'</b> listed ingredients.</li>';
+      if(r.unknown.length){
+        lis += '<li><b>'+r.unknown.length+' ingredient'+(r.unknown.length>1?'s were':' was')+' not found in our reference database</b> (listed above). An unknown ingredient is never automatically harmful — we simply have no neutral reference entry for it yet.</li>';
+      }
+      if(flagged){
+        lis += '<li><b>'+flagged+' listed ingredient'+(flagged>1?'s carry':' carries')+' reference flags</b> — each with a neutral explanation above.</li>';
+      } else {
+        lis += '<li>No reference flags matched for the recognised ingredients.</li>';
+      }
+      if(r.state==='incomplete'){
+        lis += '<li>The input appears incomplete, so no full verdict is given — complete the text above and scan again.</li>';
+      }
+      lis += '<li>Next steps: fix any OCR misreads in the text, report a missing ingredient via “Report Wrong Ingredient”, and always read the full pack label.</li>';
+      lis += '<li>Database matching is not a certification of food safety. Nothing here says a food is medically safe or unsafe for you.</li>';
+      return '<div class="scan-summary"><b>What this result means</b><ul>'+lis+'</ul></div>';
     }
     function renderPaste(opts){
       opts = (opts && typeof opts === "object" && !opts.type) ? opts : {};
@@ -286,6 +393,7 @@
         '<ul class="flag-list">'+(r.state==="incomplete"
           ? '<li><span>Full verdict pending a readable ingredient list — edit the text above and scan again.</span><span class="tag tag-manual">manual check</span></li>'
           : sageFlagsHTML(r.found))+'</ul>'+
+        sageSummaryHTML(r)+
         '<p class="muted" style="font-size:.8rem;margin-top:14px">Educational heuristic only — not medical advice and never a safety certification. A Green result means no database flags matched with full coverage; it is not proof of safety. Results depend on the label you pasted.</p>'+
         '<div class="tool-actions"><button class="btn btn-gold btn-sm" id="sage-save">Save my scan</button>'+
         '<button class="btn btn-ghost btn-sm" id="sage-share">Share result</button></div>'+
@@ -366,13 +474,14 @@
       if(window.RV && window.RV.showLead){ const sl=document.getElementById("sage-lead"); if(sl) window.RV.showLead(sl); }
     }
 
-    const samples = ["Enriched wheat flour, soybean oil, high fructose corn syrup, salt, natural flavour, sucralose, carrageenan, BHT.",
-                     "Organic oats, olive oil, psyllium, sea salt, apple cider vinegar, chia."];
+    const samples = ["Enriched wheat flour, sugar, palm oil, high fructose corn syrup, salt, natural flavour, sodium benzoate, BHT.",
+                     "Whole wheat flour, oats, olive oil, apple, almonds, sea salt, cinnamon."];
     if(chips){
       chips.innerHTML = "";
       samples.forEach((s,i)=>{
         const b=document.createElement("button"); b.type="button"; b.className="chip";
-        b.textContent = i===0 ? "Paste a processed label" : "Paste a clean label";
+        b.textContent = i===0 ? "Paste a processed label (example)" : "Paste a clean label (example)";
+        b.setAttribute("aria-label", (i===0?"Load example of a heavily processed ingredient list":"Load example of a simple whole-food ingredient list")+" and analyze it");
         b.addEventListener("click",()=>{ box.value=s; renderPaste(); });
         chips.appendChild(b);
       });
@@ -383,9 +492,10 @@
     /* ============ Camera + Open Food Facts (real, open data) ============ */
     const prodOut = document.getElementById("product-result");
     const cmpTray = document.getElementById("compare-tray");
-    const cmpBody = document.getElementById("compare-body");
-    let compareList = [];
-    let camStream=null, camTimer=null;
+      const cmpBody = document.getElementById("compare-body");
+      let compareList = [];
+      let camStream=null, camTimer=null;
+      let ocrCamStop=null; /* set by the OCR module — stops the OCR camera on tab switch */
 
     function setCamStatus(t){ const s=document.getElementById("cam-status"); if(s) s.textContent=t; }
     function stopCam(){
@@ -406,26 +516,34 @@
     const BD_FORMATS=["ean_13","ean_8","upc_a","upc_e","code_128","code_39","qr_code"];
     async function startCam(){
       const v=document.getElementById("cam-video"); if(!v) return;
-      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ setCamStatus("Camera not supported here — use the barcode box."); return; }
+      if(!window.isSecureContext){ setCamStatus("Camera needs a secure (https) connection — type the barcode number below instead."); return; }
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ setCamStatus("Camera not supported here — type the barcode number below."); return; }
       try{
-        camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+        camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}});
         v.srcObject=camStream; await v.play();
         const snap=document.getElementById("cam-snap"), stop=document.getElementById("cam-stop");
         if(snap) snap.hidden=false; if(stop) stop.hidden=false;
-        setCamStatus("Point at a barcode…");
+        setCamStatus("Live scanning — point at a barcode; it decodes automatically.");
         if(window.BarcodeDetector){
           const bd=new BarcodeDetector({formats:BD_FORMATS});
-          camTimer=setInterval(async()=>{ try{ const cs=await bd.detect(v); if(cs&&cs.length){ const c=cs[0].rawValue; stopCam(); lookupBarcode(c); } }catch(e){} },450);
+          let scans=0;
+          camTimer=setInterval(async()=>{ try{ const cs=await bd.detect(v); if(cs&&cs.length){ const c=cs[0].rawValue; stopCam(); lookupBarcode(c); } else if(++scans===10){ setCamStatus("No barcode detected yet — move closer, hold steady, or tap Snap & decode."); } }catch(e){} },450);
         } else {
           ensureZXing(()=>{
-            if(!window.ZXing){ setCamStatus("Barcode engine unavailable — use the barcode box."); return; }
+            if(!window.ZXing){ setCamStatus("Barcode engine unavailable — type the barcode number below."); return; }
             try{
               const reader=new ZXing.BrowserMultiFormatReader();
               reader.decodeFromVideoElement(v,(res,err,controls)=>{ if(res){ if(controls) controls.stop(); stopCam(); lookupBarcode(res.getText()); } });
-            }catch(e){ setCamStatus("Barcode engine error — use the barcode box."); }
+            }catch(e){ setCamStatus("Barcode engine error — type the barcode number below."); }
           });
         }
-      }catch(e){ setCamStatus("Camera blocked. Allow access or use the barcode box."); }
+      }catch(e){
+        const n=(e&&e.name)||"";
+        if(n==="NotAllowedError"||n==="SecurityError") setCamStatus("Camera permission denied — allow camera access in your browser settings, or type the barcode number below.");
+        else if(n==="NotFoundError"||n==="OverconstrainedError") setCamStatus("No camera found on this device — type the barcode number below.");
+        else if(n==="NotReadableError") setCamStatus("Camera busy (another app may be using it) — or type the barcode number below.");
+        else setCamStatus("Camera could not start — type the barcode number below.");
+      }
     }
     async function snapDecode(){
       const v=document.getElementById("cam-video"), c=document.getElementById("cam-canvas");
@@ -485,7 +603,7 @@
         .then(d=>{
           const p=d.product;
           if(!p || d.status!==1){
-            if(prodOut) prodOut.innerHTML='<div class="result warn"><p>No Open Food Facts match for barcode <b>'+escapeHtml(code)+'</b>. You can still paste the ingredient list above.</p></div>';
+            if(prodOut) prodOut.innerHTML='<div class="result warn"><p><b>Open Food Facts has no record for barcode '+escapeHtml(code)+'</b> — it is a community-built database, so newer or regional products are often missing. This lookup found nothing; it does not say anything about the product itself. You can paste the ingredient list above instead — nothing was uploaded anywhere.</p></div>';
             setCamStatus("Camera off"); return;
           }
           const norm = normalizeProduct(p,code);
@@ -585,6 +703,7 @@
         if(cp) cp.hidden = mode!=="camera";
         if(op) op.hidden = mode!=="ocr";
         if(mode!=="camera") stopCam();
+        if(mode!=="ocr" && ocrCamStop) ocrCamStop();
       }));
 
     /* ============ Camera Photo / Upload OCR (Phase 2) ============
@@ -645,6 +764,93 @@
                  w: Math.abs(p.x-drag.start.x), h: Math.abs(p.y-drag.start.y) }; draw(); e.preventDefault(); }, {passive:false});
       canvas.addEventListener("touchend", ()=>{ drag = null; });
 
+      /* ---- live camera capture (v2): explicit user action required, environment camera preferred,
+         tracks always released; everything stays on-device ---- */
+      const camStage = document.getElementById("ocr-cam-stage");
+      const video = document.getElementById("ocr-video");
+      const camMsg = document.getElementById("ocr-cam-status");
+      const startBtn = document.getElementById("ocr-start");
+      const captureBtn = document.getElementById("ocr-capture");
+      const retakeBtn = document.getElementById("ocr-retake");
+      const stopBtn = document.getElementById("ocr-stop");
+      let ocrStream = null;
+      function setCamMsg(t){ if(camMsg) camMsg.textContent = t || ""; }
+      function setBtn(id, show){ const b=document.getElementById(id); if(b) b.hidden = !show; }
+      function syncCamButtons(live, captured){
+        setBtn("ocr-start", !live && !captured);
+        setBtn("ocr-capture", !!live);
+        setBtn("ocr-stop", !!live);
+        setBtn("ocr-retake", !!captured && !live);
+      }
+      function stopOcrCam(msg){
+        if(ocrStream){ ocrStream.getTracks().forEach(t=>t.stop()); ocrStream = null; }
+        if(video) video.srcObject = null;
+        if(camStage) camStage.hidden = true;
+        syncCamButtons(false, false);
+        setCamMsg(msg || "Camera off");
+      }
+      async function startOcrCam(){
+        if(ocrStream) return;
+        if(!window.isSecureContext){ setCamMsg("Camera needs a secure (https) connection — use “Upload existing photo” instead."); return; }
+        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ setCamMsg("This browser does not support live camera capture — use “Upload existing photo”."); return; }
+        setCamMsg("Starting camera…");
+        syncCamButtons(false, true); setBtn("ocr-start", false);
+        try{
+          ocrStream = await navigator.mediaDevices.getUserMedia({
+            video:{ facingMode:{ ideal:"environment" }, width:{ ideal:1280 }, height:{ ideal:720 } },
+            audio:false
+          });
+          const tracks = ocrStream.getVideoTracks();
+          if(!tracks.length){ stopOcrCam("No video track available — use “Upload existing photo”."); return; }
+          if(camStage) camStage.hidden = false;
+          video.srcObject = ocrStream;
+          await video.play();
+          syncCamButtons(true, false);
+          setCamMsg("Live — frame the ingredients box, then tap “Capture photo”. (" + ((tracks[0].label || "camera").slice(0, 44)) + ")");
+        }catch(e){
+          stopOcrCam();
+          const n = (e && e.name) || "";
+          if(n === "NotAllowedError" || n === "SecurityError") setCamMsg("Camera permission was denied. Allow camera access in your browser settings, or use “Upload existing photo”.");
+          else if(n === "NotFoundError" || n === "OverconstrainedError") setCamMsg("No usable camera found on this device — use “Upload existing photo”.");
+          else if(n === "NotReadableError") setCamMsg("The camera seems busy (another app may be using it). Close it and tap Start camera again, or upload a photo.");
+          else setCamMsg("Camera could not start" + (n ? " (" + n + ")" : "") + " — use “Upload existing photo” instead.");
+        }
+      }
+      function captureOcrPhoto(){
+        if(!ocrStream || !video || !video.videoWidth){ setCamMsg("Start the camera first."); return; }
+        const c = document.createElement("canvas");
+        c.width = video.videoWidth; c.height = video.videoHeight;
+        c.getContext("2d").drawImage(video, 0, 0);
+        const url = c.toDataURL("image/jpeg", 0.92);
+        const im = new Image();
+        im.onload = ()=>{
+          img = im; ocrDone = false; lastConf = null;
+          if(confirmBox) confirmBox.hidden = true;
+          stopOcrCam("Photo captured — camera released.");
+          stage.hidden = false; fitCanvas();
+          setBtn("ocr-start", false);
+          setBtn("ocr-retake", true);
+          setStatus("Photo captured (stays on this device). Drag to crop to the ingredients box, then tap “Crop & read text”.");
+        };
+        im.onerror = ()=> setCamMsg("Could not capture that frame — try again.");
+        im.src = url;
+      }
+      function retakeOcr(){
+        ocrDone = false; lastConf = null;
+        if(confirmBox) confirmBox.hidden = true;
+        stage.hidden = true; img = null;
+        setBtn("ocr-retake", false);
+        setBtn("ocr-start", true);
+        setStatus("Ready — tap Start camera to try again, or upload an existing photo.");
+      }
+      if(startBtn) startBtn.addEventListener("click", startOcrCam);
+      if(captureBtn) captureBtn.addEventListener("click", captureOcrPhoto);
+      if(retakeBtn) retakeBtn.addEventListener("click", retakeOcr);
+      if(stopBtn) stopBtn.addEventListener("click", ()=> stopOcrCam("Camera off"));
+      ocrCamStop = stopOcrCam;
+      document.addEventListener("visibilitychange", ()=>{ if(document.hidden && ocrStream) stopOcrCam("Camera paused — page hidden. Tap Start camera to resume."); });
+      window.addEventListener("pagehide", ()=>{ if(ocrStream) stopOcrCam(); });
+
       file.addEventListener("change", ()=>{
         const f = file.files && file.files[0];
         if(!f) return;
@@ -662,11 +868,15 @@
       });
 
       function preprocessCrop(){
+        /* crop coords live in DISPLAY-canvas space; the source image is larger —
+           convert to image space or the OCR only sees the top-left portion of the crop */
+        const sx = img.width / canvas.width, sy = img.height / canvas.height;
+        const ix = crop.x * sx, iy = crop.y * sy, iw = crop.w * sx, ih = crop.h * sy;
         const c = document.createElement("canvas");
         const s = 2; // upscale small crops for OCR accuracy
-        c.width = Math.max(1, crop.w * s); c.height = Math.max(1, crop.h * s);
+        c.width = Math.max(1, Math.round(iw * s)); c.height = Math.max(1, Math.round(ih * s));
         const cx = c.getContext("2d");
-        cx.drawImage(img, crop.x, crop.y, crop.w, crop.h, 0, 0, c.width, c.height);
+        cx.drawImage(img, ix, iy, iw, ih, 0, 0, c.width, c.height);
         // grayscale + contrast (SSOT §6 preprocessing)
         const d = cx.getImageData(0,0,c.width,c.height);
         const px = d.data;

@@ -71,9 +71,9 @@
             </div>
 
             <div class="scan-modes" role="tablist">
-              <button type="button" class="scan-mode is-active" data-mode="paste">Paste label</button>
-              <button type="button" class="scan-mode" data-mode="camera">Scan barcode</button>
-              <button type="button" class="scan-mode" data-mode="ocr">Photo OCR</button>
+              <button type="button" class="scan-mode is-active" data-mode="paste" aria-controls="paste-pane">Paste label</button>
+              <button type="button" class="scan-mode" data-mode="camera" aria-controls="cam-pane">Scan barcode</button>
+              <button type="button" class="scan-mode" data-mode="ocr" aria-controls="ocr-pane">Photo OCR</button>
             </div>
 
             <div id="paste-pane">
@@ -91,7 +91,7 @@
                   <video id="cam-video" playsinline muted></video>
                   <canvas id="cam-canvas" hidden></canvas>
                   <div class="cam-reticle" aria-hidden="true"></div>
-                  <div class="cam-status" id="cam-status">Camera off</div>
+                  <div class="cam-status" id="cam-status" aria-live="polite">Camera off</div>
                 </div>
                 <div class="cam-actions">
                   <button type="button" class="btn btn-primary btn-sm" id="cam-start">Start camera</button>
@@ -111,16 +111,26 @@
 
             <div id="ocr-pane" hidden>
               <div class="cam-panel">
-                <label class="field-label" for="ocr-file">Photo of the ingredients box</label>
-                <input type="file" id="ocr-file" accept="image/*" capture="environment" />
-                <p class="scan-note">Take a photo right at the shelf (or upload one). Drag on the preview to crop to the ingredients box — contrast and grayscale enhancement run locally; the image never leaves your browser.</p>
-                <p class="ocr-tip"><b>Flash off · tilt slightly</b> — turn your camera flash OFF and tilt the phone a few degrees so glare doesn&rsquo;t wash out the ingredients box.</p>
+                <div class="cam-stage" id="ocr-cam-stage" hidden>
+                  <video id="ocr-video" playsinline muted aria-label="Live camera preview of the ingredients box"></video>
+                  <div class="cam-status" id="ocr-cam-status" aria-live="polite">Camera off</div>
+                </div>
+                <div class="cam-actions" role="group" aria-label="Photo capture controls">
+                  <button type="button" class="btn btn-primary btn-sm" id="ocr-start">Start camera</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="ocr-capture" hidden>Capture photo</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="ocr-retake" hidden>Retake</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="ocr-stop" hidden>Stop camera</button>
+                  <label class="btn btn-ghost btn-sm" for="ocr-file" style="margin:0;cursor:pointer">Upload existing photo</label>
+                  <input type="file" id="ocr-file" class="sr-file" accept="image/*" />
+                </div>
+                <p class="ocr-tip"><b>Flash off · tilt slightly</b> — turn your camera flash OFF and tilt the phone a few degrees so glare doesn&rsquo;t wash out the ingredients box. The rear camera is used when available; desktop webcams work too.</p>
+                <p class="scan-note">Camera preview, cropping, contrast enhancement and text reading all run locally in your browser — the image never leaves this device and is never uploaded.</p>
                 <div id="ocr-stage" class="ocr-stage" hidden>
-                  <canvas id="ocr-canvas"></canvas>
+                  <canvas id="ocr-canvas" aria-label="Captured photo — drag to select the ingredients box"></canvas>
                   <p class="scan-note" id="ocr-hint">Drag on the photo to crop to the ingredients box.</p>
                   <div class="tool-actions"><button type="button" class="btn btn-primary btn-sm" id="ocr-run">Crop &amp; read text</button></div>
                 </div>
-                <p class="scan-note" id="ocr-status" role="status"></p>
+                <p class="scan-note" id="ocr-status" role="status" aria-live="polite"></p>
                 <div id="ocr-confirm" hidden>
                   <label class="field-label" for="ocr-text">Confirm / Edit Scanned Text</label>
                   <textarea id="ocr-text" rows="4" placeholder="Scanned ingredients appear here — fix any mistakes before analyzing."></textarea>
@@ -149,7 +159,7 @@
       <p class="eyebrow" style="margin-bottom:.4em">From the shop</p>
       <p style="margin:0 0 8px"><b>Want the full registry behind this scanner?</b> The <a href="/planners/clean-label-pantry-swap-bible/">Clean-Label Pantry Swap Bible</a> ($12, live now — <a href="https://rootedvital.gumroad.com/l/clean-label-pantry-swap-bible" target="_blank" rel="noopener">buy on Gumroad</a>) is the printable version: 18 functional swaps with regional equivalents, the E/INS decoder, and a fridge sheet — same SWAP codes, same 4-state honesty. And the <a href="/planners/travel-workday-clean-eating-planner/">2027 Travel &amp; Workday Planner</a> ($8.99, live now — <a href="https://rootedvital.gumroad.com/l/travel-workday-clean-eating-planner" target="_blank" rel="noopener">buy on Gumroad</a>) includes a tear-out label-code strip for shopping on the go.</p>
     </div>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"How to scan a food label with the Rooted Vitality Label Scanner","description":"Decode any packaged-food label in seconds: paste, photograph, or scan it, confirm the text, and read a clear Green, Yellow, Red, or Incomplete verdict.","totalTime":"PT1M","step":[{"@type":"HowToStep","name":"Choose your input","text":"Paste the ingredient list, scan the product barcode with your camera, or photograph the ingredients box and drag to crop to it."},{"@type":"HowToStep","name":"Confirm the text","text":"For photo scans, check the editable Confirm / Edit Scanned Text box and fix any words the reader misread before analyzing."},{"@type":"HowToStep","name":"Read your verdict","text":"Get one of four clear states — Green No-Known-Flags Matched, Yellow Flagged or Not Fully Recognized, Red Avoid High-Flag, or Incomplete Manual Check Required — with recognition coverage shown and every flagged ingredient explained."}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"How to scan a food label with the Rooted Vitality Label Scanner","description":"Decode any packaged-food label in seconds: paste, photograph, or scan it, confirm the text, and read a clear Green, Yellow, Red, or Incomplete verdict.","totalTime":"PT1M","step":[{"@type":"HowToStep","name":"Choose your input","text":"Paste the ingredient list, scan the product barcode with your camera, or start the live camera (or upload an existing photo) and drag to crop to the ingredients box."},{"@type":"HowToStep","name":"Confirm the text","text":"For photo scans, the captured image is cropped and read entirely on your device; check the editable Confirm / Edit Scanned Text box and fix any words the reader misread before analyzing."},{"@type":"HowToStep","name":"Read your verdict","text":"Get one of four clear states — Green No-Known-Flags Matched, Yellow Flagged or Not Fully Recognized, Red Avoid High-Flag, or Incomplete Manual Check Required — with recognition coverage shown and every flagged ingredient explained."}]}</script>
   </main>
 
   <footer class="site-footer">

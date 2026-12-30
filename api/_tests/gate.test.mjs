@@ -504,14 +504,15 @@ try {
   ck('S6 scanner: mid-word truncation becomes an unknown term (no silent pass)',
     (() => { const r = S.analyzeText('soybean oil, sugar, dext');
       return r.state === 'yellow' && r.unknown.some(t => /dext/.test(t)); })());
-  ck('S7 scanner: E-number whole-word matching (e211 matches, e2110 does not)',
+  ck('S7 scanner: E-number whole-word matching — alias match caps at Yellow (never Green via alias); e2110 does not match',
     (() => { S.setReg({ scoring: { weights: { bad: 30, warn: 12, ok: 0 } },
         additive_aliases: [{ e: 'E211', ins: '211', us_name: 'Sodium Benzoate', sev: 'warn', canonical: 'ADD_BENZOATE', note: 'test alias' }] });
       const hit = S.analyzeText('water, e211, salt');
       const miss = S.analyzeText('water, e2110, salt');
       const ok = hit.found.some(f => f.canonical === 'ADD_BENZOATE')
         && !miss.found.some(f => f.canonical === 'ADD_BENZOATE')
-        && hit.state !== 'green';
+        && hit.state === 'yellow' && hit.score >= 80
+        && miss.state === 'yellow';
       S.setReg(null); return ok; })());
   ck('S8 scanner: Green verdict language is honest (no "Verified Clean")',
     () => !/Verified Clean/i.test(S.STATE4.green.verdict) && /No known flags/i.test(S.STATE4.green.verdict));
@@ -519,9 +520,9 @@ try {
     (() => { const a = S.analyzeText('soybean oil; maltodextrin; salt');
       const b = S.analyzeText('soybean oil\nmaltodextrin\nsalt');
       return a.state === 'red' && b.state === 'red' && a.terms === 3 && b.terms === 3; })());
-  ck('S10 scanner: flagged ingredient inside parentheses is caught',
-    (() => { const r = S.analyzeText('enriched wheat flour (contains maltodextrin), salt');
-      return r.found.some(f => /maltodextrin/i.test(f.name)) && r.unknown.some(t => /salt/i.test(t)) && r.state === 'yellow'; })());
+  ck('S10 scanner: flagged ingredient inside parentheses is caught (with a genuine unknown alongside)',
+    (() => { const r = S.analyzeText('enriched wheat flour (contains maltodextrin), moonstone powder');
+      return r.found.some(f => /maltodextrin/i.test(f.name)) && r.unknown.some(t => /moonstone/i.test(t)) && r.state === 'yellow'; })());
   ck('S11 scanner: malformed punctuation-only input never returns Green',
     (() => { const r = S.analyzeText('!!! ??? ### !!! ??? ### !!!');
       return r.state === 'yellow' && r.unknown.length === r.terms; })());
@@ -567,6 +568,31 @@ try {
     S.setReg(null);
     ck('S18 scanner: DB+alias identity merge — same additive never double-counted; DB severity wins; cross-term collapse (sodium benzoate + e211 = one entry)',
       ok); }
+  { const m = toolsSrc.match(/const samples = \[([^\]]+)\]/);
+    const samples = m ? new Function('return [' + m[1] + ']')() : [];
+    const proc = S.analyzeText(samples[0] || '');
+    const clean = S.analyzeText(samples[1] || '');
+    ck('S19 samples: example chips are internally consistent (processed -> full-coverage Red; clean -> full-coverage Green 100)',
+      samples.length === 2 && proc.unknown.length === 0 && proc.state === 'red' && proc.terms === 8
+      && clean.unknown.length === 0 && clean.state === 'green' && clean.score === 100 && clean.terms === 7); }
+  ck('S20 DB v1.1: common staple ingredients now resolve (salt, water, flour, oats, spices, pulses, nuts)',
+    (() => { const r = S.analyzeText('salt, water, whole wheat flour, oats, turmeric, honey, almonds, sea salt, chana dal, besan, citric acid');
+      return r.unknown.length === 0 && r.known === r.terms; })());
+  ck('S21 DB v1.1: sourced header + review date present; every v1.1 entry carries a neutral note (>=15 chars)',
+    (() => { const seg = toolsSrc.split('v1.1 common-ingredient additions')[1] || '';
+      const block = seg.split(/\n  \];/)[0] || '';
+      const entries = block.match(/\["[^"]+","(?:bad|warn|ok)","[^"]*"\]/g) || [];
+      return /FSSAI/.test(toolsSrc) && /reviewed by RV Agent on 2026-12-30/.test(toolsSrc)
+        && entries.length >= 70 && entries.every(e => { const n = e.match(/,"([a-zA-Z0-9 .,;()'\u2014-]+)"\]$/); return n && n[1].length >= 15; }); })());
+  ck('S22 DB v1.1: zero medical/claims language in notes or verdicts (no cure/treat/prevent/diagnose/safe claims)',
+    (() => { const all = S.DB.map(d => d[2]).join(' ') + ' ' + Object.values(S.STATE4).map(s => s.verdict).join(' ');
+      return !/(\bcures?\b|\btreats?\b|\bprevents?\b|diagnos\w*|medically|100% safe|risk-free)/i.test(all); })());
+  ck('S23 results: neutral summary language shipped (coverage line, unknown framing, non-certification line, next steps)',
+    /Database matching is not a certification of food safety/.test(toolsSrc)
+    && /medically safe or unsafe/.test(toolsSrc)
+    && /Recognised: <b>/.test(toolsSrc)
+    && /not found in our reference database/.test(toolsSrc)
+    && /Next steps:/.test(toolsSrc));
   console.log('scanner-core: DB entries=' + S.DB.length + ' (extracted OK)');
 } catch (e) {
   fail++; failures.push('SCANNER CORE: ' + (e && e.message));
