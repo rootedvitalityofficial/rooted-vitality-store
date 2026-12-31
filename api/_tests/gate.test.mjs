@@ -480,5 +480,179 @@ try {
   restoreEnv();
   gum.close();
 }
+// ---- S-SUITE: scanner core unit tests (pure block extracted from tools.js) ----
+try {
+  const toolsSrc = readFileSync(join(ROOT, 'assets/js/tools.js'), 'utf8');
+  let coreSrc = toolsSrc.split('/*SCAN_CORE_START')[1] || '';
+  coreSrc = coreSrc.slice(coreSrc.indexOf('*/') + 2);
+  coreSrc = coreSrc.split('/*SCAN_CORE_END')[0];
+  const sandbox = { exports: {} };
+  const S = new Function('module', 'exports', coreSrc + '\nreturn module.exports;')(sandbox, sandbox.exports);
+  ck('S1 scanner: all-unknown list can NEVER return Green (P0 trust fix)',
+    (() => { const r = S.analyzeText('moonstone powder, xylozyme gum, azure bloom extract, quasar crunch flakes');
+      return r.state === 'yellow' && !/green/i.test(r.verdict) && r.unknown.length === 4 && r.known === 0 && r.score <= 79; })());
+  ck('S2 scanner: fully-recognized clean list returns Green with 100% coverage',
+    (() => { const r = S.analyzeText('olive oil, coconut oil, cocoa butter');
+      return r.state === 'green' && r.known === r.terms && r.unknown.length === 0; })());
+  ck('S3 scanner: flagged list returns Red',
+    (() => S.analyzeText('soybean oil, high fructose corn syrup, palm oil, sucralose').state === 'red')());
+  ck('S4 scanner: per-ingredient dedupe — HFCS counted once (no fructose double-penalty)',
+    (() => S.analyzeText('high fructose corn syrup').score === 70)());
+  ck('S5 scanner: partial coverage caps at Yellow and reports unknown terms',
+    (() => { const r = S.analyzeText('olive oil, moonstone powder');
+      return r.state === 'yellow' && r.unknown.includes('moonstone powder'); })());
+  ck('S6 scanner: mid-word truncation becomes an unknown term (no silent pass)',
+    (() => { const r = S.analyzeText('soybean oil, sugar, dext');
+      return r.state === 'yellow' && r.unknown.some(t => /dext/.test(t)); })());
+  ck('S7 scanner: E-number whole-word matching — alias match caps at Yellow (never Green via alias); e2110 does not match',
+    (() => { S.setReg({ scoring: { weights: { bad: 30, warn: 12, ok: 0 } },
+        additive_aliases: [{ e: 'E211', ins: '211', us_name: 'Sodium Benzoate', sev: 'warn', canonical: 'ADD_BENZOATE', note: 'test alias' }] });
+      const hit = S.analyzeText('water, e211, salt');
+      const miss = S.analyzeText('water, e2110, salt');
+      const ok = hit.found.some(f => f.canonical === 'ADD_BENZOATE')
+        && !miss.found.some(f => f.canonical === 'ADD_BENZOATE')
+        && hit.state === 'yellow' && hit.score >= 80
+        && miss.state === 'yellow';
+      S.setReg(null); return ok; })());
+  ck('S8 scanner: Green verdict language is honest (no "Verified Clean")',
+    () => !/Verified Clean/i.test(S.STATE4.green.verdict) && /No known flags/i.test(S.STATE4.green.verdict));
+  ck('S9 scanner: semicolon- and newline-separated lists parse and penalise',
+    (() => { const a = S.analyzeText('soybean oil; maltodextrin; salt');
+      const b = S.analyzeText('soybean oil\nmaltodextrin\nsalt');
+      return a.state === 'red' && b.state === 'red' && a.terms === 3 && b.terms === 3; })());
+  ck('S10 scanner: flagged ingredient inside parentheses is caught (with a genuine unknown alongside)',
+    (() => { const r = S.analyzeText('enriched wheat flour (contains maltodextrin), moonstone powder');
+      return r.found.some(f => /maltodextrin/i.test(f.name)) && r.unknown.some(t => /moonstone/i.test(t)) && r.state === 'yellow'; })());
+  ck('S11 scanner: malformed punctuation-only input never returns Green',
+    (() => { const r = S.analyzeText('!!! ??? ### !!! ??? ### !!!');
+      return r.state === 'yellow' && r.unknown.length === r.terms; })());
+  ck('S12 scanner: empty and whitespace input -> Incomplete (never Green)',
+    (() => S.analyzeText('').state === 'incomplete' && S.analyzeText('    ').state === 'incomplete')());
+  ck('S13 scanner: low-confidence OCR -> Incomplete (never Green)',
+    (() => S.analyzeText('soybean oil, maltodextrin, sugar, salt, water, flour', 'ocr', 55).state === 'incomplete')());
+  ck('S14 scanner: adequate-length OCR garbage -> Yellow (never Green)',
+    (() => { const r = S.analyzeText('blorbo flim flam wibble wobble scrimblo slorbus blammo', 'ocr', 88);
+      return r.state === 'yellow' && r.known === 0; })());
+  ck('S15 scanner: ellipsis-truncated list -> Incomplete (never Green)',
+    (() => S.analyzeText('soybean oil, maltodextrin, sugar, ...').state === 'incomplete')());
+  ck('S16 scanner: duplicate ingredients counted once (case-insensitive)',
+    (() => { const r = S.analyzeText('soybean oil, soybean oil, SOYBEAN OIL, maltodextrin');
+      return r.found.filter(f => /soybean/i.test(f.name)).length === 1 && r.score === 40 && r.state === 'red'; })());
+  { const crypto = require('node:crypto');
+    const bad = [];
+    readFileSync(join(ROOT, '.github/site.sha256'), 'utf8').trim().split('\n').forEach(line => {
+      const m = line.match(/^([0-9a-f]{64})  \.\/(.+)$/);
+      if(!m){ bad.push('format: ' + line.slice(0, 40)); return; }
+      try {
+        const h = crypto.createHash('sha256').update(readFileSync(join(ROOT, m[2]))).digest('hex');
+        if(h !== m[1]) bad.push('stale: ' + m[2]);
+      } catch(e) { bad.push('missing: ' + m[2]); }
+    });
+    ck('S17 manifest: .github/site.sha256 fresh vs working tree (CI sha256sum parity guard)',
+      bad.length === 0, bad.slice(0, 2).join(' | ')); }
+  { S.setReg({ scoring: { weights: { bad: 30, warn: 12, ok: 0 } },
+      additive_aliases: [
+        { e: 'E211', ins: '211', us_name: 'Sodium benzoate', sev: 'warn', canonical: 'ADD_SODIUM_BENZOATE', note: 'test alias' },
+        { e: 'E951', ins: '951', us_name: 'Aspartame', sev: 'warn', canonical: 'ADD_ASPARTAME', note: 'test alias' }
+      ] });
+    const both = S.analyzeText('sodium benzoate, salt');
+    const bList = both.found.filter(f => /sodium benzoate/i.test(f.name));
+    const asp = S.analyzeText('aspartame, water');
+    const cross = S.analyzeText('sodium benzoate, e211');
+    const crossList = cross.found.filter(f => /sodium benzoate/i.test(f.name));
+    const aliasOnly = S.analyzeText('water, e2110, e211, salt');
+    const ok = bList.length === 1 && bList[0].src === 'db'
+      && asp.found.filter(f => /aspartame/i.test(f.name)).length === 1 && asp.found.find(f => /aspartame/i.test(f.name)).sev === 'bad'
+      && crossList.length === 1
+      && aliasOnly.found.some(f => f.src === 'alias') && aliasOnly.state !== 'green';
+    S.setReg(null);
+    ck('S18 scanner: DB+alias identity merge — same additive never double-counted; DB severity wins; cross-term collapse (sodium benzoate + e211 = one entry)',
+      ok); }
+  { const m = toolsSrc.match(/const samples = \[([^\]]+)\]/);
+    const samples = m ? new Function('return [' + m[1] + ']')() : [];
+    const proc = S.analyzeText(samples[0] || '');
+    const clean = S.analyzeText(samples[1] || '');
+    ck('S19 samples: example chips are internally consistent (processed -> full-coverage Red; clean -> full-coverage Green 100)',
+      samples.length === 2 && proc.unknown.length === 0 && proc.state === 'red' && proc.terms === 8
+      && clean.unknown.length === 0 && clean.state === 'green' && clean.score === 100 && clean.terms === 7); }
+  ck('S20 DB v1.1: common staple ingredients now resolve (salt, water, flour, oats, spices, pulses, nuts)',
+    (() => { const r = S.analyzeText('salt, water, whole wheat flour, oats, turmeric, honey, almonds, sea salt, chana dal, besan, citric acid');
+      return r.unknown.length === 0 && r.known === r.terms; })());
+  ck('S21 DB v1.1: sourced header + review date present; every v1.1 entry carries a neutral note (>=15 chars)',
+    (() => { const seg = toolsSrc.split('v1.1 common-ingredient additions')[1] || '';
+      const block = seg.split(/\n  \];/)[0] || '';
+      const entries = block.match(/\["[^"]+","(?:bad|warn|ok)","[^"]*"\]/g) || [];
+      return /FSSAI/.test(toolsSrc) && /reviewed by RV Agent on 2026-12-30/.test(toolsSrc)
+        && entries.length >= 70 && entries.every(e => { const n = e.match(/,"([a-zA-Z0-9 .,;()'\u2014-]+)"\]$/); return n && n[1].length >= 15; }); })());
+  ck('S22 DB v1.1: zero medical/claims language in notes or verdicts (no cure/treat/prevent/diagnose/safe claims)',
+    (() => { const all = S.DB.map(d => d[2]).join(' ') + ' ' + Object.values(S.STATE4).map(s => s.verdict).join(' ');
+      return !/(\bcures?\b|\btreats?\b|\bprevents?\b|diagnos\w*|medically|100% safe|risk-free)/i.test(all); })());
+  ck('S23 results: neutral summary language shipped (coverage line, unknown framing, non-certification line, next steps)',
+    /Database matching is not a certification of food safety/.test(toolsSrc)
+    && /medically safe or unsafe/.test(toolsSrc)
+    && /Recognised: <b>/.test(toolsSrc)
+    && /not found in our reference database/.test(toolsSrc)
+    && /Next steps:/.test(toolsSrc));
+  ck('S24 V3: QR safety — detections classified; QR never reaches barcode lookup; explicit-opener only, noopener+noreferrer; no window.open anywhere',
+    /function classifyDetection/.test(toolsSrc)
+    && /if\(c\.type==="qr"\) renderQrCard\(c\.value\)/.test(toolsSrc)
+    && !/lookupBarcode\(cs\[0\]\.rawValue\)/.test(toolsSrc)
+    && /rel="noopener noreferrer nofollow"/.test(toolsSrc)
+    && !/window\.open\(/.test(toolsSrc)
+    && /Nothing is opened or loaded until you press that button/.test(toolsSrc)
+    && !/lookupBarcode\(res\.getText\(\)\)/.test(toolsSrc)
+    && /function renderNumericConfirmCard/.test(toolsSrc)
+    && /nothing was looked up automatically/.test(toolsSrc));
+  ck('S25 V3: unified lookup — name+brand search (approximate, confirm-first), not-found fallback card with 4 actions, ODbL attribution',
+    /function searchProductsByName/.test(toolsSrc)
+    && /api\/v2\/search\?text=/.test(toolsSrc)
+    && /approximate match/.test(toolsSrc)
+    && /id="nf-scanqr"/.test(toolsSrc) && /id="nf-photo"/.test(toolsSrc) && /id="nf-search"/.test(toolsSrc) && /id="nf-paste"/.test(toolsSrc)
+    && /Open Food Facts/.test(toolsSrc) && /Open Database License/.test(toolsSrc)
+    && /world\.openfoodfacts\.org\/"/.test(toolsSrc));
+  ck('S26 V3: incomplete input never shows a numeric score ("–" with aria label)',
+    /incomplete"\?'<span role="img" aria-label="score withheld/.test(toolsSrc));
+  ck('S27 V3: product metadata — allergens, markets, manufacturing, last-updated, match type; no barcode-prefix country inference',
+    /allergens:\(p\.allergens_tags/.test(toolsSrc)
+    && /markets:\(p\.countries_tags/.test(toolsSrc)
+    && /manufacturing:\(p\.manufacturing_places/.test(toolsSrc)
+    && /last_modified_t/.test(toolsSrc)
+    && /exact barcode match/.test(toolsSrc)
+    && !/prefix/.test(toolsSrc));
+  ck('S28 V3: external requests audit — only OFF API endpoints fetched; no image data ever uploaded; OCR/camera stay local',
+    (() => { const urls = [...toolsSrc.matchAll(/fetch\("([^"]+)/g)].map(m => m[1]);
+      const ext = urls.filter(u => /^https?:\/\//.test(u));
+      return urls.length === 3 && ext.length === 2
+        && ext.every(u => u.indexOf('https://world.openfoodfacts.org/') === 0)
+        && !/fetch\([^)]*toDataURL/.test(toolsSrc)
+        && /no personal data or photos are ever uploaded/.test(toolsSrc); })());
+  ck('S29 V3: OCR quality controls — dynamic upscale, PSM 6 block mode, rotate, contrast toggle, re-run, low-confidence word flags',
+    /1000 \/ Math\.max\(iw, ih\)/.test(toolsSrc)
+    && /tessedit_pageseg_mode: "6"/.test(toolsSrc)
+    && /function rotateImage90/.test(toolsSrc)
+    && /contrastBoost\?2\.2:1\.6/.test(toolsSrc)
+    && /Double-check these words/.test(toolsSrc)
+    && /getElementById\("ocr-rotate"\)/.test(toolsSrc) && /getElementById\("ocr-contrast"\)/.test(toolsSrc) && /getElementById\("ocr-rerun"\)/.test(toolsSrc));
+  ck('S30 V3 challenge-hardening: escapeHtml escapes quotes; OCR capture 1600 ideal; withheld-score spans carry role="img"; ZXing numeric reads get an explicit confirm card',
+    /&quot;/.test(toolsSrc) && /&#39;/.test(toolsSrc)
+    && /width:\{ ideal:1600 \}/.test(toolsSrc)
+    && (toolsSrc.match(/role="img" aria-label="score withheld/g)||[]).length === 2
+    && (toolsSrc.match(/renderNumericConfirmCard\(/g)||[]).length >= 3
+    && /Look up this barcode number/.test(toolsSrc));
+  ck('S31 V3.1: barcode trust — GS1 check-digit validation, UPC-E expansion table, manual-typo warn card (no auto-query); offline shell precaches scanner assets; upscale only when below 1000px',
+    /function gtinCheckDigitValid/.test(toolsSrc)
+    && /function expandUpcE/.test(toolsSrc)
+    && /does not pass the barcode checksum/.test(toolsSrc)
+    && /Nothing was sent to Open Food Facts yet/.test(toolsSrc)
+    && /Math\.max\(1, 1000 \/ Math\.max\(iw, ih\)\)/.test(toolsSrc)
+    && (() => { const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
+      return sw.includes("'/tools/label-scanner/'") && sw.includes("'/assets/js/tools.js'") && sw.includes("'/assets/data/swap_registry.json'")
+        && sw.includes("caches.match(req).then((r) => r || caches.match('/')"); })());
+  console.log('scanner-core: DB entries=' + S.DB.length + ' (extracted OK)');
+} catch (e) {
+  fail++; failures.push('SCANNER CORE: ' + (e && e.message));
+  console.log('FAIL — SCANNER CORE:', e);
+}
+
 console.log(`\nRESULT: ${pass} passed, ${fail} failed, ${pass + fail} total`);
 if (fail) { console.log('Failures:\n - ' + failures.join('\n - ')); process.exit(1); }

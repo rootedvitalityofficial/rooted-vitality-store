@@ -192,15 +192,16 @@ var EmailLead = {
       '<form class="lead-form" novalidate>'+
         '<label class="sr-only" for="lead-email">Your email</label>'+
         '<input type="email" id="lead-email" placeholder="you@email.com" autocomplete="email" required />'+
-        '<button class="btn btn-primary" type="submit">Send my free Meal Map</button>'+
+        '<button class="btn btn-primary" type="submit">Save my email in this browser</button>'+
       '</form>'+
-      '<p class="lead-privacy"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3Z"/></svg> Private by design: your email is saved only in this browser until you choose to email us. Nothing is uploaded.</p>';
+      '<p class="lead-privacy"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3Z"/></svg> Private by design: your email is saved only in this browser. Nothing is uploaded — this site has no email-list backend, no newsletter is ever sent, and submitting this form sends nothing to anyone.</p>';
   },
   done: function(){
     var mailto = "mailto:hello@rootedvitality.store?subject=" + encodeURIComponent("My free 3-Day Meal Map") + "&body=" + encodeURIComponent("Hi! Please send my free 3-Day Meal Map. Thank you — Rooted Vitality Co.");
     return ''+
       '<div class="lead-done">'+
-        '<p class="lead-done-msg">You\'re in! Three swaps to start now:</p>'+
+        '<p class="lead-done-msg"><b>Saved in this browser only — nothing was sent to anyone.</b> This site has no email backend, so this step cannot send any message or newsletter.</p>'+
+        '<p class="lead-done-msg" style="margin:.3em 0 .8em">Three swaps to start now:</p>'+
         '<ul class="lead-swaps">'+
           '<li><b>Swap refined wheat flour →</b> whole oats or sorghum (jowar) for steadier energy.</li>'+
           '<li><b>Swap sugary drinks →</b> water with chia or psyllium (isabgol) for gentle fibre.</li>'+
@@ -208,30 +209,47 @@ var EmailLead = {
         '</ul>'+
 
         '<div class="tool-actions" style="margin-top:14px">'+
-          '<a class="btn btn-gold" href="'+mailto+'">Email me the full Meal Map</a>'+
-          '<a class="btn btn-ghost" href="/gut-reset/">Get the full Meal Map</a>'+
+          '<a class="btn btn-gold" href="'+mailto+'">Open a pre-filled email draft (sends only when you press send)</a>'+
+          '<a class="btn btn-ghost" href="/gut-reset/">Get the free Meal Map — no email needed</a>'+
         '</div>'+
+        '<p class="lead-done-msg" style="font-size:.85rem;margin-top:10px">The draft button opens your own email app — it sends only when you press send yourself, and delivery then depends on your mail provider. No email is needed for the Meal Map itself.</p>'+
+        '<p style="margin:10px 0 0"><a href="#" id="lead-forget" class="muted" style="font-size:.85rem">Delete the saved email from this browser</a></p>'+
       '</div>';
+  },
+  wireForm: function(el){
+    var form = el.querySelector("form.lead-form");
+    if(!form) return;
+    form.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var input = form.querySelector('input[type="email"]');
+      var email = (input.value || "").trim();
+      if(!email || email.indexOf("@") < 1){ input.focus(); input.classList.add("invalid"); return; }
+      EmailLead.save(email);
+      el.innerHTML = EmailLead.done();
+      EmailLead.wireDone(el);
+      if(el.scrollIntoView) el.scrollIntoView({ behavior:"smooth", block:"center" });
+    });
+  },
+  wireDone: function(el){
+    var f = el.querySelector("#lead-forget");
+    if(f) f.addEventListener("click", function(ev){
+      ev.preventDefault();
+      EmailLead.forget();
+      el.innerHTML = EmailLead.form();
+      EmailLead.wireForm(el);
+    });
+  },
+  forget: function(){
+    try { localStorage.removeItem(this.KEY); } catch(e){}
   },
   render: function(el){
     if(!el) return;
     el.classList.add("lead-card");
     if(el.dataset.leadReady) return;
     el.dataset.leadReady = "1";
-    if(this.already()){ el.innerHTML = this.done(); return; }
+    if(this.already()){ el.innerHTML = this.done(); this.wireDone(el); return; }
     el.innerHTML = this.form();
-    var form = el.querySelector("form.lead-form");
-    if(form){
-      form.addEventListener("submit", function(ev){
-        ev.preventDefault();
-        var input = form.querySelector('input[type="email"]');
-        var email = (input.value || "").trim();
-        if(!email || email.indexOf("@") < 1){ input.focus(); input.classList.add("invalid"); return; }
-        EmailLead.save(email);
-        el.innerHTML = EmailLead.done();
-        if(el.scrollIntoView) el.scrollIntoView({ behavior:"smooth", block:"center" });
-      });
-    }
+    this.wireForm(el);
   }
 };
 
