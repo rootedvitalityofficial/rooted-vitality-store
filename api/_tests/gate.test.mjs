@@ -639,6 +639,15 @@ try {
     && (toolsSrc.match(/role="img" aria-label="score withheld/g)||[]).length === 2
     && (toolsSrc.match(/renderNumericConfirmCard\(/g)||[]).length >= 3
     && /Look up this barcode number/.test(toolsSrc));
+  ck('S31 V3.1: barcode trust — GS1 check-digit validation, UPC-E expansion table, manual-typo warn card (no auto-query); offline shell precaches scanner assets; upscale only when below 1000px',
+    /function gtinCheckDigitValid/.test(toolsSrc)
+    && /function expandUpcE/.test(toolsSrc)
+    && /does not pass the barcode checksum/.test(toolsSrc)
+    && /Nothing was sent to Open Food Facts yet/.test(toolsSrc)
+    && /Math\.max\(1, 1000 \/ Math\.max\(iw, ih\)\)/.test(toolsSrc)
+    && (() => { const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
+      return sw.includes("'/tools/label-scanner/'") && sw.includes("'/assets/js/tools.js'") && sw.includes("'/assets/data/swap_registry.json'")
+        && sw.includes("caches.match(req).then((r) => r || caches.match('/')"); })());
   console.log('scanner-core: DB entries=' + S.DB.length + ' (extracted OK)');
 } catch (e) {
   fail++; failures.push('SCANNER CORE: ' + (e && e.message));

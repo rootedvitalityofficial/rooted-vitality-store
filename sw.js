@@ -1,10 +1,13 @@
 // Rooted Vitality Co. — lightweight service worker (app-shell + runtime cache).
 // Hand-rolled so the build stays dependency-free and never blocks on a network call.
-const CACHE = 'rooted-vitality-v4';
+const CACHE = 'rooted-vitality-v5';
 const SHELL = [
   '/',
   '/assets/css/styles.css',
   '/assets/js/site.js',
+  '/assets/js/tools.js',
+  '/tools/label-scanner/',
+  '/assets/data/swap_registry.json',
   '/assets/img/brand-wordmark.png',
   '/assets/manifest.webmanifest'
 ];
@@ -32,7 +35,9 @@ self.addEventListener('fetch', (event) => {
   // Network-first for navigations (fresh HTML, offline fallback to cached shell).
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req).catch(() => caches.match('/').then((r) => r || Response.error()))
+      fetch(req).catch(() =>
+        caches.match(req).then((r) => r || caches.match('/').then((r2) => r2 || Response.error()))
+      )
     );
     return;
   }

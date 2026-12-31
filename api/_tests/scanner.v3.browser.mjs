@@ -183,6 +183,37 @@ const picked = await page.textContent('#product-result');
 rec('name-pick-approximate-tag', /approximate match — please confirm/.test(picked) && !/exact barcode match/.test(picked) ? 'PASS' : 'FAIL');
 await page.screenshot({ path: '/home/user/deliverables/evidence/v3-name-search.png' });
 
+// ---------- 6d. manual typo: checksum-failing number warns FIRST, nothing queried until explicit ----------
+await gotoScanner();
+await page.route('**/world.openfoodfacts.org/**', r => { offRequests.push(r.request().url()); r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 0 }) }); });
+await page.click('button[data-mode="camera"]');
+await page.fill('#bc-input', '1234567890123');
+await page.click('#bc-go');
+await page.waitForFunction(() => /does not pass the barcode checksum/.test((document.getElementById('product-result') || {}).textContent || ''), null, { timeout: 10000 });
+const warnCard = await page.textContent('#product-result');
+const warnReqs = offRequests.filter(u => /api\/v2\/product\//.test(u)).length;
+rec('manual-checksum-warn-card',
+  /does not pass the barcode checksum/.test(warnCard) && /Re-check and correct/.test(warnCard) && warnReqs === 0 ? 'PASS' : 'FAIL', `pre-requests=${warnReqs}`);
+await page.click('#ck-anyway');
+await page.waitForFunction(() => /Product not found/.test((document.getElementById('product-result') || {}).textContent || ''), null, { timeout: 10000 });
+const anywayReqs = offRequests.filter(u => /api\/v2\/product\/1234567890123\.json/.test(u)).length;
+rec('checksum-anyway-explicit', anywayReqs === 1 ? 'PASS' : 'FAIL', `post-requests=${anywayReqs}`);
+
+// ---------- 6e. UPC-E camera read expands to UPC-A before the GTIN query ----------
+await gotoScanner();
+await page.evaluate(camInit);
+await page.evaluate(bdInit, [{ rawValue: '04252614', format: 'upc_e' }]);
+await trackOff();
+await page.route('**/world.openfoodfacts.org/**', r => {
+  offRequests.push(r.request().url());
+  r.fulfill({ contentType: 'application/json', body: JSON.stringify(OFF_PRODUCT) });
+});
+await page.click('button[data-mode="camera"]');
+await page.click('#cam-start');
+await page.waitForFunction(() => !!document.querySelector('#product-result .product-card'), null, { timeout: 10000 });
+const upceUrl = offRequests.find(u => /api\/v2\/product\/042100005264\.json/.test(u));
+rec('upce-expands-to-upca', !!upceUrl ? 'PASS' : 'FAIL', (upceUrl || 'no expanded request').slice(0, 90));
+
 // ---------- 7. name search with zero hits: guidance, no dead end ----------
 await gotoScanner();
 await page.route('**/world.openfoodfacts.org/api/v2/search**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ products: [] }) }));

@@ -555,7 +555,7 @@
         OFF_ATTRIBUTION+
         '</div></div>';
       const b=document.getElementById("nc-lookup");
-      if(b) b.addEventListener("click",()=>lookupBarcode(value));
+      if(b) b.addEventListener("click",()=>lookupBarcode(value, undefined, {source:"camera"}));
       setCamStatus("Code read — choose “Look up this barcode number”, or keep scanning.");
     }
     async function startCam(){
@@ -571,7 +571,7 @@
         if(window.BarcodeDetector){
           const bd=new BarcodeDetector({formats:BD_FORMATS});
           let scans=0;
-          camTimer=setInterval(async()=>{ try{ const cs=await bd.detect(v); if(cs&&cs.length){ const c=classifyDetection(cs[0].rawValue, cs[0].format); stopCam(); if(c.type==="qr") renderQrCard(c.value); else lookupBarcode(c.value); } else if(++scans===10){ setCamStatus("No code detected yet — move closer, hold steady, or tap Snap & decode."); } }catch(e){} },450);
+          camTimer=setInterval(async()=>{ try{ const cs=await bd.detect(v); if(cs&&cs.length){ const c=classifyDetection(cs[0].rawValue, cs[0].format); stopCam(); if(c.type==="qr") renderQrCard(c.value); else lookupBarcode(c.value, undefined, {source:"camera"}); } else if(++scans===10){ setCamStatus("No code detected yet — move closer, hold steady, or tap Snap & decode."); } }catch(e){} },450);
         } else {
           ensureZXing(()=>{
             if(!window.ZXing){ setCamStatus("Barcode engine unavailable — type the barcode number below."); return; }
@@ -594,7 +594,7 @@
       if(!v||!v.videoWidth){ setCamStatus("Start the camera first."); return; }
       c.width=v.videoWidth; c.height=v.videoHeight; c.getContext("2d").drawImage(v,0,0);
       if(window.BarcodeDetector){
-        try{ const cs=await new BarcodeDetector({formats:BD_FORMATS}).detect(c); if(cs&&cs.length){ const d=classifyDetection(cs[0].rawValue, cs[0].format); stopCam(); if(d.type==="qr") renderQrCard(d.value); else lookupBarcode(d.value); return; } }catch(e){}
+        try{ const cs=await new BarcodeDetector({formats:BD_FORMATS}).detect(c); if(cs&&cs.length){ const d=classifyDetection(cs[0].rawValue, cs[0].format); stopCam(); if(d.type==="qr") renderQrCard(d.value); else lookupBarcode(d.value, undefined, {source:"camera"}); return; } }catch(e){}
       }
       ensureZXing(()=>{
         if(!window.ZXing){ setCamStatus("No barcode in photo — try again or use the barcode box."); return; }
@@ -681,19 +681,71 @@
             '<div style="margin:0 0 8px"><b style="font-size:.95rem">Approximate matches for “'+escapeHtml(query)+'”</b> <span class="tag tag-manual">approximate matches — confirm before analysis</span></div>'+
             '<p class="muted" style="font-size:.82rem;margin:0 0 8px">A name search is not an exact product match — open the one you actually have, then confirm.</p>'+
             '<ul class="flag-list" style="list-style:none">'+rows+'</ul>'+ OFF_ATTRIBUTION +'</div></div>';
-          prodOut.querySelectorAll(".hit-btn").forEach(btn=>btn.addEventListener("click",()=>lookupBarcode(btn.dataset.code,"approximate")));
+          prodOut.querySelectorAll(".hit-btn").forEach(btn=>btn.addEventListener("click",()=>lookupBarcode(btn.dataset.code,"approximate",{source:"search"})));
           setCamStatus("Camera off");
         })
         .catch(()=>{ if(prodOut) prodOut.innerHTML='<div class="result bad"><p>Could not reach Open Food Facts for the search. Check your connection, or paste the ingredient list above.</p></div>'; setCamStatus("Camera off"); });
     }
-    function lookupBarcode(code, matchType){
+    /* V3.1: GS1 check-digit validation (GTIN-8/12/13/14 all share one algorithm) */
+    function gtinCheckDigitValid(code){
+      const d=(code||"").split("").map(Number);
+      if(d.length<8 || d.length>14 || d.some(isNaN)) return false;
+      const check=d.pop();
+      let sum=0, w=3;
+      for(let i=d.length-1;i>=0;i--){ sum+=d[i]*w; w=(w===3)?1:3; }
+      return (10-(sum%10))%10===check;
+    }
+    /* V3.1: UPC-E (zero-suppressed UPC-A) → UPC-A, per the GS1 zero-suppression table;
+       the printed UPC-E check digit is also the UPC-A check digit */
+    function expandUpcE(code){
+      const d=(code||"").split("");
+      if(d.length!==8 || d.some(ch=>ch<"0"||ch>"9")) return "";
+      if(d[0]!=="0" && d[0]!=="1") return "";
+      const N=d[0], e=d.slice(1,7), e6=e[5];
+      let body="";
+      if(e6>="5") body=N+e[0]+e[1]+e[2]+e[3]+e[4]+e[5]+"0000";
+      else if(e6==="3") body=N+e[0]+e[1]+e[2]+"00000"+e[3]+e[4];
+      else if(e6==="4") body=N+e[0]+e[1]+e[2]+e[3]+"00000"+e[4];
+      else body=N+e[0]+e[1]+e[5]+"0000"+e[2]+e[3]+e[4];
+      return body+d[7];
+    }
+    function renderChecksumWarnCard(code){
+      if(!prodOut) return;
+      prodOut.innerHTML =
+        '<div class="product-card"><div class="product-body">'+
+        '<div style="margin:0 0 8px"><b style="font-size:.95rem">Code entered: '+escapeHtml(code)+'</b></div>'+
+        '<div class="result warn" style="margin:0 0 10px"><p><b>This number does not pass the barcode checksum.</b> A real product barcode almost always does — so this is most likely a typo. Re-read the number on the pack once more.</p></div>'+
+        '<div class="tool-actions"><button type="button" class="btn btn-primary btn-sm" id="ck-retry">Re-check and correct</button>'+
+        '<button type="button" class="btn btn-ghost btn-sm" id="ck-anyway">Search anyway</button></div>'+
+        '<p class="scan-note" style="margin-top:8px">Nothing was sent to Open Food Facts yet.</p>'+ OFF_ATTRIBUTION +'</div></div>';
+      const r=document.getElementById("ck-retry"), a=document.getElementById("ck-anyway");
+      if(r) r.addEventListener("click",()=>{ const i=document.getElementById("bc-input"); if(i){ i.focus(); i.select(); } });
+      if(a) a.addEventListener("click",()=>lookupBarcode(code, undefined, {source:"manual", force:true}));
+      setCamStatus("Camera off");
+    }
+    function lookupBarcode(code, matchType, opts){
+      opts=opts||{};
       code=(code||"").replace(/[^0-9]/g,"");
       if(code.length<6 || /[^0-9]/.test(code)){ toast("Enter a valid barcode number (digits only)"); return; }
+      /* V3.1 checksum policy: a typed number that fails the GS1 check digit is likely a
+         typo — warn first, never auto-query. A camera read that fails may be an imperfect
+         scan — note it and try anyway. UPC-E codes are expanded to UPC-A first. */
+      const checksumOk=gtinCheckDigitValid(code);
+      let candidates=[code];
+      if(code.length===8 && !checksumOk){
+        const ea=expandUpcE(code);
+        if(ea && gtinCheckDigitValid(ea)) candidates=[ea, code];
+      }
+      if(!checksumOk && !opts.force){
+        if(opts.source==="camera") setCamStatus("Barcode read, but its check digit looks wrong — trying anyway in case the scan was imperfect.");
+        else if(opts.source==="manual"){ renderChecksumWarnCard(code); return; }
+        /* source "search": the code came from the OFF database itself — trusted as-is */
+      }
       setCamStatus("Barcode detected: "+code);
       // cache-first: local product cache (rv_product_cache) before network
       try{
         const c = JSON.parse(localStorage.getItem("rv_product_cache") || "{}");
-        const hit = c[code];
+        const hit = c[candidates[0]];
         /* name-search picks are context-dependent (approximate) — never served from cache,
            and never written to cache, so a stale match-type can't mislabel a later scan */
         if(hit && hit.p && matchType!=="approximate" && (Date.now() - (hit.t||0) < 30*24*3600*1000)){
@@ -704,29 +756,31 @@
         }
       }catch(e){}
       if(prodOut) prodOut.innerHTML='<p class="muted">Looking up real product data from Open Food Facts…</p>';
-      setCamStatus("Looking up product "+code+"…");
-      fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json")
-        .then(r=>r.json())
-        .then(d=>{
-          const p=d.product;
-          if(!p || d.status!==1){
-            renderNotFoundCard(code);
-            setCamStatus("Camera off"); return;
-          }
-          const norm = normalizeProduct(p,code,matchType||"exact");
-          renderProduct(norm);
-          try{
-            if(matchType!=="approximate"){
-              const c = JSON.parse(localStorage.getItem("rv_product_cache") || "{}");
-              c[code] = {p:norm, t:Date.now()};
-              const keys = Object.keys(c);
-              if(keys.length > 60) keys.slice(0, keys.length-60).forEach(k=>delete c[k]);
-              localStorage.setItem("rv_product_cache", JSON.stringify(c));
-            }
-          }catch(e){}
-          setCamStatus("Camera off");
-        })
-        .catch(e=>{ if(prodOut) prodOut.innerHTML='<div class="result bad"><p>Could not reach Open Food Facts. Check your connection — or use the fallbacks: photograph the ingredient panel, or paste the ingredient list. No photo or personal data is ever uploaded.</p></div>'; setCamStatus("Camera off"); });
+      const tryCandidate=(i)=>{
+        if(i>=candidates.length){ renderNotFoundCard(code); setCamStatus("Camera off"); return; }
+        const cd=candidates[i];
+        setCamStatus("Looking up product "+cd+"…");
+        fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(cd)+".json")
+          .then(r=>r.json())
+          .then(d=>{
+            const p=d.product;
+            if(!p || d.status!==1){ tryCandidate(i+1); return; }
+            const norm = normalizeProduct(p,cd,matchType||"exact");
+            renderProduct(norm);
+            try{
+              if(matchType!=="approximate"){
+                const c = JSON.parse(localStorage.getItem("rv_product_cache") || "{}");
+                c[cd] = {p:norm, t:Date.now()};
+                const keys = Object.keys(c);
+                if(keys.length > 60) keys.slice(0, keys.length-60).forEach(k=>delete c[k]);
+                localStorage.setItem("rv_product_cache", JSON.stringify(c));
+              }
+            }catch(e){}
+            setCamStatus("Camera off");
+          })
+          .catch(e=>{ if(prodOut) prodOut.innerHTML='<div class="result bad"><p>Could not reach Open Food Facts. Check your connection — or use the fallbacks: photograph the ingredient panel, or paste the ingredient list. No photo or personal data is ever uploaded.</p></div>'; setCamStatus("Camera off"); });
+      };
+      tryCandidate(0);
     }
     function renderProduct(prod){
       const sage=analyzeText(prod.ingredients);
@@ -812,8 +866,8 @@
       camStart.addEventListener("click", startCam);
       const camStop=document.getElementById("cam-stop"); if(camStop) camStop.addEventListener("click", ()=>{ stopCam(); setCamStatus("Camera off"); });
       const camSnap=document.getElementById("cam-snap"); if(camSnap) camSnap.addEventListener("click", snapDecode);
-      const bcGo=document.getElementById("bc-go"); if(bcGo) bcGo.addEventListener("click", ()=>lookupBarcode(document.getElementById("bc-input").value));
-      const bcIn=document.getElementById("bc-input"); if(bcIn) bcIn.addEventListener("keydown", e=>{ if(e.key==="Enter") lookupBarcode(e.target.value); });
+      const bcGo=document.getElementById("bc-go"); if(bcGo) bcGo.addEventListener("click", ()=>lookupBarcode(document.getElementById("bc-input").value, undefined, {source:"manual"}));
+      const bcIn=document.getElementById("bc-input"); if(bcIn) bcIn.addEventListener("keydown", e=>{ if(e.key==="Enter") lookupBarcode(e.target.value, undefined, {source:"manual"}); });
       const cmpClear=document.getElementById("compare-clear"); if(cmpClear) cmpClear.addEventListener("click", ()=>{ compareList=[]; if(cmpTray) cmpTray.hidden=true; renderCompare(); });
       document.querySelectorAll(".scan-mode").forEach(btn=>btn.addEventListener("click", ()=>{
         document.querySelectorAll(".scan-mode").forEach(b=>b.classList.remove("is-active"));
@@ -997,7 +1051,7 @@
         const ix = crop.x * sx, iy = crop.y * sy, iw = crop.w * sx, ih = crop.h * sy;
         const c = document.createElement("canvas");
         /* V3: dynamic upscale — small real-device frames need ~1000px on the long side */
-        const s = Math.max(2, Math.min(4, 1000 / Math.max(iw, ih)));
+        const s = Math.min(4, Math.max(1, 1000 / Math.max(iw, ih))); /* V3.1: only upscale when actually below 1000px */
         c.width = Math.max(1, Math.round(iw * s)); c.height = Math.max(1, Math.round(ih * s));
         const cx = c.getContext("2d");
         cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = "high";
